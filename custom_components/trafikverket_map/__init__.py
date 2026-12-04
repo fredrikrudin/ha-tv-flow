@@ -14,7 +14,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from .const import CARD_FILES, CARD_VERSION, DOMAIN, ICON_URL, LEAFLET_URL
-from .coordinator import TrafikverketCoordinator
+from .coordinator import TrafikverketCoordinator, async_get_site_names
 from .dashboard_notify import async_notify_dashboards_later
 
 _LOGGER = logging.getLogger(__name__)
@@ -58,6 +58,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: TrafikverketConfigEntry) -> bool:
     """Set up from a config entry."""
     coordinator = TrafikverketCoordinator(hass, entry)
+    if coordinator.settings.site_names:
+        coordinator.site_names = await async_get_site_names(hass)
     await coordinator.async_restore_history()
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator

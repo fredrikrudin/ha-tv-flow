@@ -29,6 +29,8 @@ CONF_DASHBOARD_SECTIONS = "dashboard_sections"
 CONF_MAP_HEIGHT = "map_height"
 CONF_MAP_ZOOM_MARGIN = "map_zoom_margin_km"
 CONF_MAP_ENTITIES = "map_entities"
+# Name measurement sites by road and place (OpenStreetMap reverse geocoding)
+CONF_SITE_NAMES = "site_names"
 
 DEFAULT_RADIUS_KM = 10.0
 DEFAULT_WEATHER_RADIUS_KM = 30.0
@@ -63,4 +65,4 @@ CARD_FILES = [
     "trafikverket-traffic-card.js",
     "trafikverket-site-card.js",
 ]
-CARD_VERSION = "1.10.0"
+CARD_VERSION = "1.11.0"

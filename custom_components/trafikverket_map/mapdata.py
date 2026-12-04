@@ -20,6 +20,7 @@ import hashlib
 from typing import Any
 
 from .parser import FlowSite, RoadConditionItem, SituationItem, TrafikverketData, WeatherStation, haversine_km
+from .sitenames import SiteNames, site_location
 from .texts import ROAD_CONDITION_KEYS, event_type_text, precipitation_text, text
 
 # Values of the "Map points in Home Assistant" setting
@@ -144,17 +145,24 @@ def merge_flow_sites(sites: list[FlowSite], max_km: float = MERGE_DISTANCE_KM) -
     return merged
 
 
-def flow_point(item: FlowSite, lang: str) -> MapPoint:
+def flow_point(item: FlowSite, lang: str, location: dict[str, str | None] | None = None) -> MapPoint:
     speed = item.average_speed
     icon = "mdi:car-off" if speed is None else "mdi:car-multiple" if speed < 30 else "mdi:car-speed-limiter"
+    loc = location or {}
+    name = (text(lang, "flow_site_named", label=loc["label"], id=_site_label(item)) if loc.get("label")
+            else text(lang, "flow_site", id=_site_label(item)))
     return MapPoint(
         key=f"flow_{item.site_id}", kind="flow",
-        name=text(lang, "flow_site", id=_site_label(item)), icon=icon, picture=f"flow-{speed_class(speed)}",
+        name=name, icon=icon, picture=f"flow-{speed_class(speed)}",
         latitude=item.latitude, longitude=item.longitude, distance_km=item.distance_km,
         attributes={
             "tv_type": "flow",
             "site_id": item.site_id,
             "site_ids": item.site_ids or [item.site_id],
+            "site_label": _site_label(item),
+            "road": loc.get("road"),
+            "place": loc.get("place"),
+            "location": loc.get("label"),
             "flow": item.total_flow,
             "flow_unit": "fordon/h",
             "average_speed": item.average_speed,
@@ -263,12 +271,16 @@ def situation_point(item: SituationItem, lang: str) -> MapPoint:
     )
 
 
-def map_points(data: TrafikverketData | None, lang: str) -> list[MapPoint]:
+def _location(site: FlowSite, data: TrafikverketData, names: SiteNames | None) -> dict[str, str | None]:
+    return site_location(site.latitude, site.longitude, names, data.road_conditions)
+
+
+def map_points(data: TrafikverketData | None, lang: str, names: SiteNames | None = None) -> list[MapPoint]:
     """All map points for one fetch, in a stable order."""
     if data is None:
         return []
     points: list[MapPoint] = []
-    points += [flow_point(s, lang) for s in merge_flow_sites(data.flow_sites)]
+    points += [flow_point(s, lang, _location(s, data, names)) for s in merge_flow_sites(data.flow_sites)]
     points += [road_point(r, lang) for r in data.road_conditions]
     points += [situation_point(e, lang) for e in data.situations]
     points += [weather_point(w, lang) for w in data.weather_stations]
@@ -294,15 +306,19 @@ def point_payload(point: MapPoint, entry_id: str, entity_id: str | None) -> dict
     }
 
 
-def slowest_sites(data: TrafikverketData | None, limit: int = 6) -> list[dict[str, Any]]:
+def slowest_sites(data: TrafikverketData | None, limit: int = 6, names: SiteNames | None = None) -> list[dict[str, Any]]:
     """Slowest flow sites, for dashboard lists (no geo_location entities needed)."""
     if data is None:
         return []
     sites = sorted((s for s in merge_flow_sites(data.flow_sites) if s.average_speed is not None),
                    key=lambda s: s.average_speed)
-    return [{"site_id": s.site_id, "site_ids": s.site_ids, "label": _site_label(s),
-             "average_speed": s.average_speed, "flow": s.total_flow,
-             "distance_km": s.distance_km} for s in sites[:limit]]
+    out = []
+    for s in sites[:limit]:
+        loc = _location(s, data, names)
+        out.append({"site_id": s.site_id, "site_ids": s.site_ids, "label": _site_label(s),
+                    "location": loc["label"], "road": loc["road"], "place": loc["place"],
+                    "average_speed": s.average_speed, "flow": s.total_flow, "distance_km": s.distance_km})
+    return out
 
 
 def difficult_roads(data: TrafikverketData | None, limit: int = 6) -> list[dict[str, Any]]:

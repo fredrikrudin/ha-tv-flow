@@ -270,7 +270,7 @@
           <div class="head" id="head">
             <div class="gauge"><b>${fmt(speed, 0, loc)}</b><small>km/h</small></div>
             <div>
-              <div class="hn">${esc(t.site)} ${esc(siteLabel(a))}${c.site_id ? "" : ` <small>(${esc(t.nearest)})</small>`}</div>
+              <div class="hn">${a.location ? `${esc(a.location)} <small>${esc(siteLabel(a))}</small>` : `${esc(t.site)} ${esc(siteLabel(a))}`}${c.site_id ? "" : ` <small>(${esc(t.nearest)})</small>`}</div>
               <div class="hs">${fmt(num(a.flow), 0, loc)} ${esc(t.vehicles_h)} · ${esc(t.lowest)} ${fmt(num(a.min_speed), 0, loc)} km/h · ${fmt(num(site.state), 1, loc)} ${esc(t.km_away)}</div>
               ${queue ? `<span class="q">${esc(t.queue_text(fmt(speed, 0, loc)))}</span>` : ""}
             </div>

@@ -9,6 +9,15 @@ The newest version is at the top. Every release on GitHub is tagged `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [1.11.0] – 2026-12-04
+
+### Added
+- **Measurement sites named by road and place**, e.g. *E4 Upplands Väsby* instead of *1703*: in the map popups, *Traffic now*, *Measurement site*, the details window, the *Slowest right now* table and the entity names (*Traffic flow E4 Upplands Väsby (1703)*). Trafikverket's flow data has no road or place, so:
+  - each site is looked up **once** with OpenStreetMap (Nominatim reverse geocoding, at most one request per second, a few per fetch) and the result is **stored for good** and shared by all locations;
+  - until then, and where OpenStreetMap has no road number (e.g. a ramp), the road number of the nearest road condition section (within 300 m) is used.
+- Setting **Name measurement sites by road and place** (*Configure → Dashboard and map*, on by default). Off: no lookups, sites are shown by id.
+- New attributes on flow points: `road`, `place`, `location`, `site_label`; `slowest_sites` items get `location`, `road` and `place`.
+
 ## [1.10.0] – 2026-12-04
 
 ### Added

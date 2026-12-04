@@ -304,7 +304,7 @@ class TrafikverketSensor(_Base):
             return attrs
         # Lists for dashboards – so they work without geo_location entities.
         if key == "lowest_speed" and d:
-            return {"slowest_sites": slowest_sites(d)}
+            return {"slowest_sites": slowest_sites(d, names=self.coordinator.site_names)}
         if key == "road_condition_count" and d:
             return {"difficult_roads": difficult_roads(d)}
         if key == "road_condition" and d:

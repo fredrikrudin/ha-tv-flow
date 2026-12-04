@@ -46,6 +46,7 @@ from .const import (
     CONF_ENABLE_WEATHER,
     CONF_DASHBOARD_SECTIONS,
     CONF_MAP_ENTITIES,
+    CONF_SITE_NAMES,
     CONF_MAP_HEIGHT,
     CONF_MAP_ZOOM_MARGIN,
     CONF_MAP_STYLE,
@@ -376,6 +377,7 @@ class TrafikverketMapOptionsFlow(_LocationSteps, OptionsFlow):
                 data[CONF_MAP_STYLE] = user_input[CONF_MAP_STYLE]
                 data[CONF_MAP_ZOOM_MARGIN] = float(user_input[CONF_MAP_ZOOM_MARGIN])
                 data[CONF_MAP_ENTITIES] = user_input[CONF_MAP_ENTITIES]
+                data[CONF_SITE_NAMES] = bool(user_input.get(CONF_SITE_NAMES, True))
                 return self.async_create_entry(data=data)
 
         # Drop values from older versions (e.g. "warnings" from 1.2.5) and duplicates.
@@ -400,6 +402,7 @@ class TrafikverketMapOptionsFlow(_LocationSteps, OptionsFlow):
             CONF_MAP_ENTITIES, default=saved_mode if saved_mode in MAP_ENTITIES_MODES else MAP_ENTITIES_ICONS
         )] = SelectSelector(SelectSelectorConfig(
             options=MAP_ENTITIES_MODES, translation_key=CONF_MAP_ENTITIES, mode=SelectSelectorMode.LIST))
+        schema[vol.Required(CONF_SITE_NAMES, default=bool(cur.get(CONF_SITE_NAMES, True)))] = BooleanSelector()
         for i in range(len(DASHBOARD_SECTIONS)):
             schema[vol.Required(f"position_{i + 1}", default=current[i])] = choices
         schema[vol.Required(CONF_MAP_HEIGHT, default=int(cur.get(CONF_MAP_HEIGHT, DEFAULT_MAP_HEIGHT)))] = (

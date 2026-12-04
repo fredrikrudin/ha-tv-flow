@@ -144,6 +144,8 @@ title: Min pendling
 # queue_speed: 30
 ```
 
+Mätpunkter namnges med **väg och ort**, t.ex. *E4 Upplands Väsby* (Trafikverkets flödesdata har ingen väg eller ort, bara en position). Integrationen slår upp varje mätpunkt en gång hos OpenStreetMap (Nominatim, högst ett anrop per sekund) och sparar resultatet för gott; tills dess, och där OpenStreetMap saknar vägnummer, används vägnumret från närmaste väglagssträcka. Stäng av under **Konfigurera → Dashboard och karta → Namnge mätpunkter med väg och ort**; mätpunkterna visas då med id.
+
 Mätpunktens id syns i kartans popup-ruta (*Mätpunkt 1234*). Trafikverket har ofta ett id per riktning eller körfält på samma plats; mätpunkter inom 100 m från varandra visas som en punkt (t.ex. *Mätpunkt 1234 +3*) med alla körfält, och `site_id` kan vara vilket av dem som helst.
 
 Båda korten finns också i sektionen **Trafikläge** i den automatiska dashboarden (andra plats som standard). Har du sparat en egen ordning lägger du till den under *Plats 1–8*.

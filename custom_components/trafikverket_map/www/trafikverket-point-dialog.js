@@ -191,7 +191,7 @@
       <h3>${esc(t.history)}</h3>
       <div id="history" class="muted">${esc(t.loading)}</div>
       ${laneRows ? `<h3>${esc(t.lanes)}</h3><table class="lanes">${laneRows}</table>` : ""}
-      <p class="muted small">${multi ? `${esc(t.site_ids)}: ${esc(a.site_ids.join(", "))} · ` : ""}${esc(t.measured)} ${esc(fmtDate(a.measurement_time, loc))}</p>`;
+      <p class="muted small">${a.location ? `${esc(a.location)} · ` : ""}${multi ? `${esc(t.site_ids)}: ${esc(a.site_ids.join(", "))} · ` : ""}${esc(t.measured)} ${esc(fmtDate(a.measurement_time, loc))}</p>`;
   }
 
   function eventStatus(a, t) {

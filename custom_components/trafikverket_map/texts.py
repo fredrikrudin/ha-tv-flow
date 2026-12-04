@@ -24,6 +24,7 @@ PRECIPITATION_KEYS = ["no", "rain", "freezing_rain", "snow", "sleet", "yes"]
 TEXTS: dict[str, dict] = {
     "sv": {
         "flow_site": "Trafikflöde {id}",
+        "flow_site_named": "Trafikflöde {label} ({id})",
         "road": "Väglag {road} {id}",
         "road_default": "Väg",
         "weather_station": "Väderstation {name}",
@@ -48,6 +49,7 @@ TEXTS: dict[str, dict] = {
     },
     "en": {
         "flow_site": "Traffic flow {id}",
+        "flow_site_named": "Traffic flow {label} ({id})",
         "road": "Road condition {road} {id}",
         "road_default": "Road",
         "weather_station": "Weather station {name}",

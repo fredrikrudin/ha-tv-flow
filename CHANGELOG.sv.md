@@ -9,6 +9,15 @@ Nyaste versionen står överst. Varje release på GitHub har taggen `vX.Y.Z`.
 
 ## [Ej släppt]
 
+## [1.11.0] – 2026-12-04
+
+### Tillagt
+- **Mätpunkter namnges med väg och ort**, t.ex. *E4 Upplands Väsby* i stället för *1703*: i kartans popup-rutor, *Trafikläge nu*, *Mätpunkt*, detaljfönstret, tabellen *Långsammast just nu* och entiteternas namn (*Trafikflöde E4 Upplands Väsby (1703)*). Trafikverkets flödesdata saknar väg och ort, därför:
+  - slås varje mätpunkt upp **en gång** hos OpenStreetMap (Nominatim, omvänd geokodning, högst ett anrop per sekund, några per hämtning) och resultatet **sparas för gott** och delas av alla platser;
+  - tills dess, och där OpenStreetMap saknar vägnummer (t.ex. en påfart), används vägnumret från närmaste väglagssträcka (inom 300 m).
+- Inställningen **Namnge mätpunkter med väg och ort** (*Konfigurera → Dashboard och karta*, på som standard). Av: inga uppslag, mätpunkterna visas med id.
+- Nya attribut på flödespunkter: `road`, `place`, `location`, `site_label`; posterna i `slowest_sites` får `location`, `road` och `place`.
+
 ## [1.10.0] – 2026-12-04
 
 ### Tillagt

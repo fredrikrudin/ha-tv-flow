@@ -1,6 +1,7 @@
-"""Place name search (place name → coordinates) via OpenStreetMap Nominatim.
+"""Place name search and reverse geocoding via OpenStreetMap Nominatim.
 
-Only used in the setup guide / options, never during normal polling.
+Search is only used in the setup guide / options. Reverse geocoding names each
+measurement site once (stored for good), never as part of the normal polling.
 """
 
 from __future__ import annotations
@@ -53,3 +54,36 @@ async def async_search_place(
         except (KeyError, TypeError, ValueError):
             continue
     return results
+
+
+NOMINATIM_REVERSE_URL = "https://nominatim.openstreetmap.org/reverse"
+
+
+async def async_reverse(
+    session: aiohttp.ClientSession, lat: float, lon: float
+) -> dict[str, Any] | None:
+    """Raw Nominatim reverse answer for a position on a road, or None on failure.
+
+    Used to name measurement sites (once per site; see sitenames.py).
+    """
+    params = {
+        "lat": f"{lat:.6f}",
+        "lon": f"{lon:.6f}",
+        "format": "jsonv2",
+        "zoom": "17",  # major and minor streets
+        "addressdetails": "1",
+        "namedetails": "1",
+        "accept-language": "sv",
+    }
+    try:
+        async with asyncio.timeout(15):
+            async with session.get(
+                NOMINATIM_REVERSE_URL, params=params, headers={"User-Agent": USER_AGENT}
+            ) as resp:
+                if resp.status != 200:
+                    _LOGGER.debug("Reverse geocoding returned HTTP %s", resp.status)
+                    return None
+                return await resp.json(content_type=None)
+    except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+        _LOGGER.debug("Reverse geocoding failed: %s", err)
+        return None

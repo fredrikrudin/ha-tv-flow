@@ -142,6 +142,8 @@ title: My commute
 # queue_speed: 30
 ```
 
+Measurement sites are named by **road and place**, e.g. *E4 Upplands Väsby* (Trafikverket's flow data has no road or place, only a position). The integration looks up each site once with OpenStreetMap (Nominatim, at most one request per second) and keeps the result for good; until then, and where OpenStreetMap has no road number, the road number of the nearest road condition section is used. Turn it off under **Configure → Dashboard and map → Name measurement sites by road and place**; sites are then shown by id.
+
 The site id is shown in the map popup (*Site 1234*). Trafikverket often has one site id per direction or lane at the same place; sites within 100 m of each other are shown as one point (e.g. *Site 1234 +3*) with all their lanes, and `site_id` can be any of them.
 
 Both cards are also in the **Traffic now** section of the automatic dashboard (second in the default order). If you have saved your own order, add it under *Position 1–8*.

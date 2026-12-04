@@ -322,7 +322,7 @@
         const side = mainSide(a.lanes);
         return `<div class="row" data-entity="${esc(s.entity_id)}">
           <i style="background:${classOf(num(a.average_speed)).color}"></i>
-          <span class="rn">${esc(t.site)} ${esc(siteLabel(a))}${side ? ` <small>${esc(t.side[side] || side)}</small>` : ""}</span>
+          <span class="rn">${a.location ? `${esc(a.location)} <small>${esc(siteLabel(a))}</small>` : `${esc(t.site)} ${esc(siteLabel(a))}`}${side ? ` <small>${esc(t.side[side] || side)}</small>` : ""}</span>
           <span class="rv">${fmt(num(a.average_speed), 0, loc)} km/h</span>
           <span class="rf">${fmt(num(a.flow), 0, loc)} ${esc(t.vehicles_h)}</span>
           <span class="rd">${fmt(num(s.state), 1, loc)} km</span></div>`;
