@@ -9,6 +9,17 @@ The newest version is at the top. Every release on GitHub is tagged `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [1.12.0] – 2026-12-04
+
+### Added
+- **New card "Traffic right now"** (`custom:trafikverket-sites-card`): all measurement sites within the radius in a sortable table with road and place (*E4 Upplands Väsby*, with site id and direction below), speed (coloured, *queue* under 30 km/h), flow and distance. Sorted by distance (closest first) by default; **click a column heading** to sort by it and again to reverse, with ▲/▼ showing the order. The choice is remembered in the browser. Options `sort`, `order` and `limit` (*Show all* / *Show fewer*). Rows open the details window. Fits narrow screens (the flow column is hidden).
+
+### Changed
+- The automatic dashboard's *Slowest right now* markdown table is replaced by this card and renamed **Traffic right now**. It reads the points directly from the integration, so names and merged sites always show.
+
+### Fixed
+- The static dashboards (`dashboards/*.yaml`) contained the placeholder `entry: __ENTRY__` on the cards, so the cards found no location. It is removed; the cards use the first location (set `entry:` yourself for location 2).
+
 ## [1.11.0] – 2026-12-04
 
 ### Added

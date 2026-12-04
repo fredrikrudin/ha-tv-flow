@@ -9,6 +9,17 @@ Nyaste versionen står överst. Varje release på GitHub har taggen `vX.Y.Z`.
 
 ## [Ej släppt]
 
+## [1.12.0] – 2026-12-04
+
+### Tillagt
+- **Nytt kort "Trafik just nu"** (`custom:trafikverket-sites-card`): alla mätpunkter inom radien i en sorterbar tabell med väg och ort (*E4 Upplands Väsby*, med mätpunkts-id och riktning under), hastighet (färgad, *kö* under 30 km/h), flöde och avstånd. Sorteras på avstånd (närmast först) som standard; **klicka på en kolumnrubrik** för att sortera på den och igen för omvänd ordning, med ▲/▼ som visar ordningen. Valet sparas i webbläsaren. Inställningarna `sort`, `order` och `limit` (*Visa alla* / *Visa färre*). Raderna öppnar detaljfönstret. Fungerar på smala skärmar (flödeskolumnen döljs).
+
+### Ändrat
+- Markdown-tabellen *Långsammast just nu* i den automatiska dashboarden ersätts av kortet och heter nu **Trafik just nu**. Den hämtar punkterna direkt från integrationen, så namn och sammanslagna mätpunkter visas alltid.
+
+### Rättat
+- De statiska dashboards (`dashboards/*.yaml`) innehöll platshållaren `entry: __ENTRY__` på korten, så korten hittade ingen plats. Den är borttagen; korten använder första platsen (ange `entry:` själv för plats 2).
+
 ## [1.11.0] – 2026-12-04
 
 ### Tillagt

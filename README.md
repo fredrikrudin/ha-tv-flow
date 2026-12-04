@@ -131,6 +131,17 @@ slow_speed: 50      # km/h – a site below this counts as dense traffic
 
 The status is a rough estimate: Trafikverket does not provide speed limits, so a site on a 50 km/h street can look like dense traffic at normal speed. Adjust `queue_speed` and `slow_speed` to your roads. The graph and trend need the recorder (on by default).
 
+### Traffic right now – all sites in a sortable table
+
+```yaml
+type: custom:trafikverket-sites-card
+sort: distance      # distance (default) | name | speed | flow
+order: asc          # optional: asc | desc
+limit: 10           # rows before "Show all" (0 = all)
+```
+
+Every measurement site within the radius with road and place (e.g. *E4 Upplands Väsby*), speed, flow and distance. **Click a column heading** to sort by it, click again to reverse – the arrow shows the current order, and the choice is remembered in the browser. Click a row for the details window. On narrow screens the flow column is hidden.
+
 ### Measurement site – one site in detail
 
 `custom:trafikverket-site-card` shows one traffic flow site, for example on your commute: overall speed and flow, and speed and flow **per direction and lane**, with a queue warning below `queue_speed`.

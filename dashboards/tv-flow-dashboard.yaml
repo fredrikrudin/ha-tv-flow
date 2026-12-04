@@ -55,7 +55,6 @@ views:
       heading: Road status
       icon: mdi:road-variant
     - type: custom:trafikverket-road-card
-      entry: __ENTRY__
       max_roads: 3
       grid_options:
         columns: full
@@ -65,13 +64,11 @@ views:
       heading: Traffic now
       icon: mdi:car-multiple
     - type: custom:trafikverket-traffic-card
-      entry: __ENTRY__
       max_sites: 5
       hours: 3
       grid_options:
         columns: full
     - type: custom:trafikverket-site-card
-      entry: __ENTRY__
       title: Nearest site
       grid_options:
         columns: full
@@ -180,7 +177,6 @@ views:
         show_state: true
         show_icon: true
     - type: custom:trafikverket-map-card
-      entry: __ENTRY__
       height: 560
       grid_options:
         columns: full
@@ -223,22 +219,12 @@ views:
       name: Measurement sites
       color: blue
       icon: mdi:map-marker-multiple
-    - type: markdown
-      title: Slowest right now
+    - type: custom:trafikverket-sites-card
+      title: Traffic right now
+      sort: distance
+      limit: 10
       grid_options:
         columns: full
-      content: |-
-        {%- set sites = state_attr('sensor.tv_flow_lowest_speed', 'slowest_sites') or [] %}
-        {%- if sites %}
-        | | Site | km/h | vehicles/h | Distance |
-        |:-:|:--|--:|--:|--:|
-        {% for s in sites[:6] -%}
-        {%- set v = s.average_speed -%}
-        | {{ '🔴' if v < 30 else '🟠' if v < 50 else '🟡' if v < 70 else '🟢' }} | {{ (s.location ~ ' <sub>' ~ (s.label or s.site_id) ~ '</sub>') if s.location else (s.label or s.site_id) }} | {{ v | round(0) | int }} | {{ s.flow }} | {{ s.distance_km }} km |
-        {% endfor %}
-        {%- else %}
-        No measurement sites with speed within the radius right now.
-        {%- endif %}
   - type: grid
     column_span: 2
     cards:

@@ -133,6 +133,17 @@ slow_speed: 50      # km/h – under detta räknas en mätpunkt som tät trafik
 
 Statusen är en uppskattning: Trafikverket anger inte hastighetsgränser, så en mätpunkt på en 50-gata kan se ut som tät trafik i normal fart. Justera `queue_speed` och `slow_speed` efter dina vägar. Graf och trend kräver historiken (recorder, på som standard).
 
+### Trafik just nu – alla mätpunkter i en sorterbar tabell
+
+```yaml
+type: custom:trafikverket-sites-card
+sort: distance      # distance (standard) | name | speed | flow
+order: asc          # valfritt: asc | desc
+limit: 10           # rader innan "Visa alla" (0 = alla)
+```
+
+Alla mätpunkter inom radien med väg och ort (t.ex. *E4 Upplands Väsby*), hastighet, flöde och avstånd. **Klicka på en kolumnrubrik** för att sortera på den, klicka igen för omvänd ordning – pilen visar aktuell sortering och valet sparas i webbläsaren. Klicka på en rad för detaljfönstret. På smala skärmar döljs flödeskolumnen.
+
 ### Mätpunkt – en mätpunkt i detalj
 
 `custom:trafikverket-site-card` visar en mätpunkt, till exempel på din pendlingsväg: hastighet och flöde totalt, och hastighet och flöde **per riktning och körfält**, med kövarning under `queue_speed`.

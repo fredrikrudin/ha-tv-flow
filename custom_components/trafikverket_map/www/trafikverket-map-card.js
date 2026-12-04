@@ -770,7 +770,7 @@ const TV_DASH_I18N = {
     alert_count: (id) => `{{ states('${id}') }} sträckor med besvärligt väglag.`,
     alert_warning: "Varning", alert_cause: "Orsak",
     avg_speed: "Medelhastighet", lowest_speed: "Lägsta hastighet", traffic_flow: "Trafikflöde", sites: "Mätpunkter",
-    slowest: "Långsammast just nu", site: "Mätpunkt", vehicles_h: "fordon/h", distance: "Avstånd",
+    slowest: "Trafik just nu", site: "Mätpunkt", vehicles_h: "fordon/h", distance: "Avstånd",
     no_sites: "Inga mätpunkter med hastighet inom radien just nu.",
     history: "Historik", mean: "Medel", lowest: "Lägsta", speed_24h: "Hastighet senaste dygnet",
     temp_24h: "Temperatur luft och vägbana", flow_week: "Trafikflöde senaste veckan", vehicles_h_cap: "Fordon/h",
@@ -802,7 +802,7 @@ const TV_DASH_I18N = {
     alert_count: (id) => `{{ states('${id}') }} sections with difficult road conditions.`,
     alert_warning: "Warning", alert_cause: "Cause",
     avg_speed: "Average speed", lowest_speed: "Lowest speed", traffic_flow: "Traffic flow", sites: "Measurement sites",
-    slowest: "Slowest right now", site: "Site", vehicles_h: "vehicles/h", distance: "Distance",
+    slowest: "Traffic right now", site: "Site", vehicles_h: "vehicles/h", distance: "Distance",
     no_sites: "No measurement sites with speed within the radius right now.",
     history: "History", mean: "Mean", lowest: "Lowest", speed_24h: "Speed last 24 hours",
     temp_24h: "Air and road surface temperature", flow_week: "Traffic flow last week", vehicles_h_cap: "Vehicles/h",
@@ -966,23 +966,9 @@ const TV_SECTIONS = {
         tvTile(ids.lowest_speed, d.lowest_speed, "red", "mdi:speedometer-slow"),
         tvTile(ids.total_flow, d.traffic_flow, "indigo", "mdi:car-multiple"),
         tvTile(ids.flow_sites, d.sites, "blue", "mdi:map-marker-multiple"),
-        ids.lowest_speed && {
-          type: "markdown", title: d.slowest, grid_options: { columns: "full" },
-          // From a sensor attribute, so it also works without geo_location entities.
-          content:
-            `{%- set sites = state_attr('${ids.lowest_speed}', 'slowest_sites') or [] %}\n` +
-            "{%- if sites %}\n" +
-            `| | ${d.site} | km/h | ${d.vehicles_h} | ${d.distance} |\n` +
-            "|:-:|:--|--:|--:|--:|\n" +
-            "{% for s in sites[:6] -%}\n" +
-            "{%- set v = s.average_speed -%}\n" +
-            "| {{ '🔴' if v < 30 else '🟠' if v < 50 else '🟡' if v < 70 else '🟢' }} | {{ (s.location ~ ' <sub>' ~ (s.label or s.site_id) ~ '</sub>') if s.location else (s.label or s.site_id) }} | " +
-            "{{ v | round(0) | int }} | {{ s.flow }} | {{ s.distance_km }} km |\n" +
-            "{% endfor %}\n" +
-            "{%- else %}\n" +
-            `${d.no_sites}\n` +
-            "{%- endif %}",
-        },
+        // Sortable table of all sites (road and place, speed, flow, distance).
+        { type: "custom:trafikverket-sites-card", title: d.slowest, entry, sort: "distance", limit: 10,
+          grid_options: { columns: "full" } },
       ]),
     };
   },
