@@ -7,6 +7,7 @@ from datetime import timedelta
 import json
 import logging
 import re
+import time
 from typing import Any
 
 import aiohttp
@@ -34,6 +35,10 @@ class TrafikverketAuthError(TrafikverketError):
 # Object type -> keyword argument that enables it in async_fetch
 _FLAG = {"TrafficFlow": "flow", "RoadCondition": "road", "WeatherObservation": "weather", "Situation": "situation"}
 
+# A disabled data set is tried again after this long (seconds): many rejections
+# are temporary ("Situation is temporarily unavailable").
+DISABLED_RETRY_S = 3600
+
 _INVALID_FIELD = re.compile(r"Invalid query attribute\s+([\w.]+)", re.IGNORECASE)
 _BAD_VERSION = re.compile(
     r"(\w+) does not contain schemaversion\s+([\d.]+).*?Valid versions for \w+ are\s+([\d.,\s]+)",
@@ -54,6 +59,8 @@ class TrafikverketClient:
         # Object types the API rejects even without INCLUDE – skipped so the
         # remaining data sets keep working. objtype -> error message.
         self.disabled_objects: dict[str, str] = {}
+        self._disabled_at: dict[str, float] = {}
+        self._clock = time.monotonic
         # Schema versions learnt from the API: objtype -> version
         self.schema_overrides: dict[str, str] = {}
 
@@ -61,12 +68,21 @@ class TrafikverketClient:
         if objtype in self.disabled_objects or objtype not in _FLAG:
             return False
         self.disabled_objects[objtype] = message
+        self._disabled_at[objtype] = self._clock()
         _LOGGER.error(
-            "Trafikverket rejects %s (%s). This data set is disabled until Home Assistant restarts; "
-            "the other data sets keep working. Please report this on GitHub.",
-            objtype, message,
+            "Trafikverket rejects %s (%s). This data set is paused for %d minutes; "
+            "the other data sets keep working. If it keeps happening, please report it on GitHub.",
+            objtype, message, DISABLED_RETRY_S // 60,
         )
         return True
+
+    def _retry_disabled(self) -> None:
+        """Give paused data sets a new chance after DISABLED_RETRY_S."""
+        now = self._clock()
+        for objtype in [o for o, at in self._disabled_at.items() if now - at >= DISABLED_RETRY_S]:
+            self.disabled_objects.pop(objtype, None)
+            self._disabled_at.pop(objtype, None)
+            _LOGGER.info("Trying %s from Trafikverket again", objtype)
 
     def _learn_rejected(self, message: str) -> bool:
         """Learn from an API error. True if the next attempt will be different."""
@@ -150,6 +166,7 @@ class TrafikverketClient:
     ) -> TrafikverketData:
         """Fetch and parse all enabled data sets."""
         wanted = {"flow": flow, "road": road, "weather": weather, "situation": situation}
+        self._retry_disabled()
         for _attempt in range(10):
             enabled = dict(wanted)
             for objtype in self.disabled_objects:

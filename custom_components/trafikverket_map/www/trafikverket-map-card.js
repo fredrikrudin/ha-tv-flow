@@ -23,13 +23,18 @@
  *   tile_url: https://tile.openstreetmap.org/{z}/{x}/{y}.png   # optional
  *
  * The UI follows Home Assistant's language: Swedish for "sv", English otherwise.
- * Leaflet is loaded from unpkg.com the first time the card is shown.
+ * Leaflet is bundled with the integration (/trafikverket_map/leaflet/); unpkg.com is
+ * only used as a fallback, e.g. with an older integration version.
  * This file also contains the dashboard strategy "custom:tv-flow" (see the end).
  */
 
 const LEAFLET_VERSION = "1.9.4";
-const LEAFLET_JS = `https://unpkg.com/leaflet@${LEAFLET_VERSION}/dist/leaflet.js`;
-const LEAFLET_CSS = `https://unpkg.com/leaflet@${LEAFLET_VERSION}/dist/leaflet.css`;
+const LEAFLET_SOURCES = [
+  "/trafikverket_map/leaflet",                       // bundled with the integration
+  `https://unpkg.com/leaflet@${LEAFLET_VERSION}/dist`, // fallback
+];
+// Folder Leaflet was loaded from; the stylesheet comes from the same place.
+let leafletBase = LEAFLET_SOURCES[0];
 
 /* ------------------------------------------------------------------ texts */
 
@@ -175,13 +180,17 @@ let leafletPromise;
 function loadLeaflet(errorText) {
   if (window.L && window.L.map) return Promise.resolve(window.L);
   if (!leafletPromise) {
-    leafletPromise = new Promise((resolve, reject) => {
+    const tryFrom = (i) => new Promise((resolve, reject) => {
+      if (i >= LEAFLET_SOURCES.length) { reject(new Error(errorText)); return; }
       const s = document.createElement("script");
-      s.src = LEAFLET_JS;
-      s.onload = () => resolve(window.L);
-      s.onerror = () => reject(new Error(errorText));
+      s.src = `${LEAFLET_SOURCES[i]}/leaflet.js?v=${LEAFLET_VERSION}`;
+      s.onload = () => { leafletBase = LEAFLET_SOURCES[i]; resolve(window.L); };
+      s.onerror = () => { s.remove(); tryFrom(i + 1).then(resolve, reject); };
       document.head.appendChild(s);
     });
+    leafletPromise = tryFrom(0);
+    // Allow a new attempt (e.g. after the network is back) when every source failed.
+    leafletPromise.catch(() => { leafletPromise = null; });
   }
   return leafletPromise;
 }
@@ -264,7 +273,6 @@ class TrafikverketMapCard extends HTMLElement {
     this._built = true;
     const root = this.shadowRoot || this.attachShadow({ mode: "open" });
     root.innerHTML = `
-      <link rel="stylesheet" href="${LEAFLET_CSS}">
       <style>
         ha-card { overflow: hidden; }
         .header { padding: 12px 16px 4px; font-size: 1.2em; font-weight: 500; }
@@ -308,7 +316,16 @@ class TrafikverketMapCard extends HTMLElement {
         <div class="footer" id="footer"></div>
       </ha-card>`;
     loadLeaflet(this._t.leaflet_error)
-      .then((L) => this._initMap(L))
+      .then((L) => {
+        // Stylesheet from the same place as the script (inside the shadow root).
+        const css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = `${leafletBase}/leaflet.css?v=${LEAFLET_VERSION}`;
+        // Create the map once the stylesheet is in (sizes are wrong without it).
+        const ready = new Promise((res) => { css.onload = css.onerror = res; setTimeout(res, 3000); });
+        root.prepend(css);
+        return ready.then(() => this._initMap(L));
+      })
       .catch((e) => { root.getElementById("map").innerHTML = `<div class="err">${esc(e.message)}</div>`; });
   }
 
@@ -547,7 +564,8 @@ class TrafikverketMapCard extends HTMLElement {
     const { t, loc, markerStyle } = ctx;
     const a = s.attributes;
     const ll = [a.latitude, a.longitude];
-    const away = `${esc(s.state)} ${t.km_away}`;
+    const km = Number(s.state);
+    const away = `${isNaN(km) ? esc(s.state) : km.toLocaleString(loc, { maximumFractionDigits: 1 })} ${t.km_away}`;
     const details = () => window.tvPointDialog && window.tvPointDialog.open(this._hass, s, this);
     const out = [];
     if (a.tv_type === "flow") {

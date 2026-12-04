@@ -12,6 +12,7 @@ from homeassistant.const import CONF_API_KEY, CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -46,10 +47,19 @@ from .const import (
     DEFAULT_WEATHER_RADIUS_KM,
     DOMAIN,
 )
-from .mapdata import MAP_ENTITIES_ICONS, MAP_ENTITIES_MODES, SpeedHistory
+from .mapdata import MAP_ENTITIES_ICONS, MAP_ENTITIES_MODES, MapPoint, SpeedHistory, map_points
 from .parser import TrafikverketData
 
 _LOGGER = logging.getLogger(__name__)
+
+HISTORY_STORE_VERSION = 1
+# Write the speed history at most this often (seconds); always on unload and shutdown.
+HISTORY_SAVE_DELAY = 600
+
+
+def history_store(hass: HomeAssistant, entry_id: str) -> Store:
+    """Home Assistant storage for one location's speed history."""
+    return Store(hass, HISTORY_STORE_VERSION, f"{DOMAIN}.speed_history.{entry_id}")
 
 
 @dataclass(frozen=True)
@@ -130,8 +140,29 @@ class TrafikverketCoordinator(DataUpdateCoordinator[TrafikverketData]):
         self.request_count = 0
         # Set by the geo_location platform: () -> {map point key: entity_id}
         self.geo_entity_ids = lambda: {}
-        # Speed per flow map point, for the cards' details window.
+        # Speed per flow map point, for the cards' details window (stored on disk).
         self.speed_history = SpeedHistory()
+        self._history_store = history_store(hass, entry.entry_id)
+        # Map points of the current data, built once per fetch and language.
+        # (data object, language, points); holds the data object so the identity check is safe.
+        self._points_cache: tuple[TrafikverketData | None, str, list[MapPoint]] | None = None
+
+    def points(self, lang: str) -> list[MapPoint]:
+        """Map points for the current data (shared by entities, sensors and websocket)."""
+        data = self.data
+        cache = self._points_cache
+        if cache is None or cache[0] is not data or cache[1] != lang:
+            cache = self._points_cache = (data, lang, map_points(data, lang))
+        return cache[2]
+
+    async def async_restore_history(self) -> None:
+        try:
+            self.speed_history.restore(await self._history_store.async_load(), dt_util.utcnow())
+        except Exception:  # noqa: BLE001 – a broken file must not stop the integration
+            _LOGGER.warning("Could not read the stored speed history; starting empty", exc_info=True)
+
+    async def async_save_history(self) -> None:
+        await self._history_store.async_save(self.speed_history.dump())
 
     async def _async_update_data(self) -> TrafikverketData:
         s = self.settings
@@ -156,4 +187,5 @@ class TrafikverketCoordinator(DataUpdateCoordinator[TrafikverketData]):
         self.total_bytes += data.response_bytes
         self.request_count += 1
         self.speed_history.add(data, dt_util.utcnow())
+        self._history_store.async_delay_save(self.speed_history.dump, HISTORY_SAVE_DELAY)
         return data

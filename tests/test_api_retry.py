@@ -121,5 +121,27 @@ async def main():
         raise SystemExit("no auth error")
     except api.TrafikverketAuthError:
         pass
+    # a paused data set is tried again after DISABLED_RETRY_S (temporary errors)
+    clock = [0.0]
+    class FlakySession(Session):
+        down = True
+        def post(self, url, data, headers):
+            body = data.decode(); self.bodies.append(body)
+            if 'objecttype="Situation"' in body and self.down:
+                return Resp(400, {"RESPONSE": {"RESULT": [{"ERROR": {"SOURCE": "Request",
+                        "MESSAGE": "Situation is temporarily unavailable"}}]}})
+            res = [{"RoadCondition": []}] + ([{"Situation": []}] if 'objecttype="Situation"' in body else [])
+            return Resp(200, {"RESPONSE": {"RESULT": res}})
+    fl = FlakySession()
+    c3 = api.TrafikverketClient(fl, "KEY"); c3._clock = lambda: clock[0]
+    await c3.async_fetch(61.71, 16.17, 10, 30, **kw)
+    assert "Situation" in c3.disabled_objects
+    fl.down = False
+    clock[0] = api.DISABLED_RETRY_S - 1
+    await c3.async_fetch(61.71, 16.17, 10, 30, **kw)
+    assert "Situation" in c3.disabled_objects and 'objecttype="Situation"' not in fl.bodies[-1]
+    clock[0] = api.DISABLED_RETRY_S + 1
+    d3 = await c3.async_fetch(61.71, 16.17, 10, 30, **kw)
+    assert not c3.disabled_objects and 'objecttype="Situation"' in fl.bodies[-1] and "Situation" not in d3.errors
     print("RETRY OK")
 asyncio.run(main())

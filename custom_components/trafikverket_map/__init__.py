@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from .const import CARD_FILES, CARD_VERSION, DOMAIN, ICON_URL
+from .const import CARD_FILES, CARD_VERSION, DOMAIN, ICON_URL, LEAFLET_URL
 from .coordinator import TrafikverketCoordinator
 from .dashboard_notify import async_notify_dashboards_later
 
@@ -36,11 +36,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     for name in CARD_FILES:
         add_extra_js_url(hass, f"/{DOMAIN}/{name}?v={CARD_VERSION}")
     _LOGGER.debug("Registered the Lovelace cards %s", ", ".join(CARD_FILES))
-    # Icons for "Map points in Home Assistant: Icons" (entity pictures).
-    try:
-        await hass.http.async_register_static_paths([StaticPathConfig(ICON_URL, str(www / "icons"), True)])
-    except Exception:  # noqa: BLE001
-        _LOGGER.exception("Could not register the map point icons")
+    # Icons for "Map points in Home Assistant: Icons" (entity pictures) and the
+    # bundled map library. Each on its own: the map card falls back to unpkg.com
+    # for Leaflet, and nothing here may stop the cards above.
+    for url, folder in ((ICON_URL, "icons"), (LEAFLET_URL, "leaflet")):
+        try:
+            await hass.http.async_register_static_paths([StaticPathConfig(url, str(www / folder), True)])
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Could not register %s", url)
     # The cards fall back to the geo_location entities without the websocket API,
     # so a problem there must never stop the integration (and the cards) from loading.
     try:
@@ -55,6 +58,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: TrafikverketConfigEntry) -> bool:
     """Set up from a config entry."""
     coordinator = TrafikverketCoordinator(hass, entry)
+    await coordinator.async_restore_history()
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -73,4 +77,15 @@ async def _async_reload(hass: HomeAssistant, entry: TrafikverketConfigEntry) -> 
 
 async def async_unload_entry(hass: HomeAssistant, entry: TrafikverketConfigEntry) -> bool:
     """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        # Keep the speed history across reloads (changed options) and restarts.
+        await entry.runtime_data.async_save_history()
+    return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: TrafikverketConfigEntry) -> None:
+    """Delete the stored speed history of a removed location."""
+    from .coordinator import history_store
+
+    await history_store(hass, entry.entry_id).async_remove()

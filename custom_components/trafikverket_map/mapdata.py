@@ -345,6 +345,29 @@ class SpeedHistory:
             if not series:
                 del self._series[key]
 
+    def dump(self) -> dict[str, list[list[Any]]]:
+        """JSON-friendly copy for Home Assistant's storage."""
+        return {key: [[t.isoformat(), speed, low, flow] for t, speed, low, flow in series]
+                for key, series in self._series.items()}
+
+    def restore(self, stored: Any, now: datetime) -> None:
+        """Load a dump(); skips anything malformed or older than the kept period."""
+        if not isinstance(stored, dict):
+            return
+        limit = now - self.keep
+        for key, rows in stored.items():
+            series: deque = deque(maxlen=self.max_points)
+            for row in rows if isinstance(rows, list) else []:
+                try:
+                    when = datetime.fromisoformat(row[0])
+                    if when.tzinfo is None or when < limit:
+                        continue
+                    series.append((when, row[1], row[2], int(row[3] or 0)))
+                except (TypeError, ValueError, IndexError):
+                    continue
+            if series:
+                self._series[str(key)] = series
+
     def get(self, key: str) -> list[dict[str, Any]]:
         return [{"t": t.isoformat(), "speed": speed, "min_speed": low, "flow": flow}
                 for t, speed, low, flow in self._series.get(key, ())]

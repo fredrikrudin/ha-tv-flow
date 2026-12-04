@@ -24,7 +24,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import TrafikverketConfigEntry
 from .const import ATTRIBUTION, DOMAIN, ICON_URL
 from .coordinator import TrafikverketCoordinator
-from .mapdata import MAP_ENTITIES_HIDDEN, MAP_ENTITIES_ICONS, MapPoint, map_points
+from .mapdata import MAP_ENTITIES_HIDDEN, MAP_ENTITIES_ICONS, MapPoint
 from .texts import language
 
 _LOGGER = logging.getLogger(__name__)
@@ -102,7 +102,7 @@ class GeoManager:
         if self.mode == MAP_ENTITIES_HIDDEN:
             self._remove([*self.entities])
             return
-        wanted = {p.key: p for p in map_points(data, self.lang)}
+        wanted = {p.key: p for p in self.coordinator.points(self.lang)}
         new: list[TrafikverketGeoEntity] = []
         for key, point in wanted.items():
             ent = self.entities.get(key)

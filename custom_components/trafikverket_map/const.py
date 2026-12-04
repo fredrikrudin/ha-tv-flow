@@ -54,6 +54,7 @@ SIGNAL_UPDATE = f"{DOMAIN}_update_{{}}"
 
 # Icons used as entity pictures for the geo_location entities ("icons" mode)
 ICON_URL = f"/{DOMAIN}/icons"
+LEAFLET_URL = f"/{DOMAIN}/leaflet"
 # All Lovelace cards shipped with the integration (served from www/ and loaded automatically)
 CARD_FILES = [
     "trafikverket-point-dialog.js",
@@ -62,4 +63,4 @@ CARD_FILES = [
     "trafikverket-traffic-card.js",
     "trafikverket-site-card.js",
 ]
-CARD_VERSION = "1.9.0"
+CARD_VERSION = "1.10.0"

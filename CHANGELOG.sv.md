@@ -9,6 +9,18 @@ Nyaste versionen står överst. Varje release på GitHub har taggen `vX.Y.Z`.
 
 ## [Ej släppt]
 
+## [1.10.0] – 2026-12-04
+
+### Tillagt
+- **Nedladdning av diagnostik** (*Inställningar → Enheter och tjänster → Trafikverket Trafikkarta → ⋮ → Ladda ner diagnostik*) för felrapporter: inställningar, fel och pausade datamängder, avvisade fält, schemaversioner och antal. API-nyckeln och positionen tas bort.
+
+### Ändrat
+- **Leaflet följer med** integrationen (1.9.4, BSD 2-Clause) i stället för att laddas från unpkg.com: kartkortet är inte längre beroende av ett externt CDN och webbläsaren kontaktar det inte. unpkg.com används bara som reserv.
+- **Hastighetshistoriken överlever omladdning och omstart.** Den sparas i Home Assistants lagring (högst var tionde minut, och när integrationen stoppas) och raderas när platsen tas bort. Tidigare försvann den när inställningarna ändrades.
+- **Pausade datamängder provas igen efter en timme.** En datamängd som Trafikverket avvisar (t.ex. *Situation is temporarily unavailable*) var tidigare avstängd tills Home Assistant startades om.
+- Kartpunkterna byggs en gång per hämtning och delas av entiteterna, sensorerna och korten, i stället för vid varje anrop från ett kort.
+- Avstånd i kartkortets popup-rutor visas med svenskt talformat (4,4 km).
+
 ## [1.9.0] – 2026-11-27
 
 ### Tillagt

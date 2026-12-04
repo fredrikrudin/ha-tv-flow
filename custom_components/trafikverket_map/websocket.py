@@ -15,7 +15,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
 from .const import DOMAIN
-from .mapdata import map_points, point_payload
+from .mapdata import point_payload
 from .schema_lib import vol as schema_lib
 from .texts import language
 
@@ -59,7 +59,7 @@ def ws_map_data(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
     connection.send_result(msg["id"], {
         "entry_id": entry.entry_id,
         "fetched_at": data.fetched_at.isoformat() if data and data.fetched_at else None,
-        "items": [point_payload(p, entry.entry_id, entity_ids.get(p.key)) for p in map_points(data, lang)],
+        "items": [point_payload(p, entry.entry_id, entity_ids.get(p.key)) for p in coordinator.points(lang)],
     })
 
 

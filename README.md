@@ -107,7 +107,7 @@ height: 450
 
 The map opens on the **chosen radius**. To see more of the surroundings, set a margin under **Configure → Dashboard and map → Margin around the area at start** (e.g. 10 km). The ⌖ button below +/– (or a click on the home marker) returns to the same view, and the map zooms again automatically when you change place or radius.
 
-The card loads the map library Leaflet from `unpkg.com` and map tiles from OpenStreetMap, so the browser needs internet access.
+The map library Leaflet is included in the integration (served by Home Assistant). Only the map tiles come from OpenStreetMap, so the browser needs internet access for the background map.
 
 ### Traffic now – current traffic at a glance
 
@@ -322,7 +322,8 @@ Text that comes straight from Trafikverket – road names, warnings, causes and 
 - **"Invalid API key"** – check that the whole key is pasted. If the key stops working later, Home Assistant asks for a new one automatically.
 - **No sites** – there are no traffic flow detectors within the radius. Increase the radius or pick a place near a major road.
 - **No weather / empty values** – open `sensor.tv_flow_data_usage` → attributes. `errors` shows any errors per data set from Trafikverket and `raw_counts` how many records came back. An error in one data set does not stop the others.
-- **"Invalid query attribute …"** – if Trafikverket does not accept a field, that data set is fetched without a field list automatically. If that fails too, the data set is disabled and everything else keeps working. See the attributes `rejected_fields`, `fetched_without_field_list`, `disabled_data_sets` and `schema_overrides` on `sensor.tv_flow_data_usage`, and please report it as an issue.
+- **Diagnostics for bug reports** – *Settings → Devices & services → Trafikverket Trafikkarta → ⋮ → Download diagnostics*. The file shows settings, errors per data set and counts; the API key and the position are removed.
+- **"Invalid query attribute …"** – if Trafikverket does not accept a field, that data set is fetched without a field list automatically. If that fails too, the data set is paused for an hour (then tried again) and everything else keeps working. See the attributes `rejected_fields`, `fetched_without_field_list`, `disabled_data_sets` and `schema_overrides` on `sensor.tv_flow_data_usage`, and please report it as an issue.
 - **API errors about fields** – turn off "Only fetch the fields that are used".
 - Debug log:
 
@@ -354,6 +355,6 @@ All changes per version are in [CHANGELOG.md](CHANGELOG.md) (Swedish: [CHANGELOG
 ## License
 
 [CC BY-NC 4.0](LICENSE) – free to use, share and adapt for non-commercial purposes with attribution.
-Data comes from Trafikverket's open API and is used under Trafikverket's terms. Map data © OpenStreetMap contributors.
+Data comes from Trafikverket's open API and is used under Trafikverket's terms. Map data © OpenStreetMap contributors. Includes [Leaflet](https://leafletjs.com) 1.9.4 (BSD 2-Clause, see `www/leaflet/LICENSE`).
 
 This project is not affiliated with, endorsed by or sponsored by Trafikverket. The name Trafikverket is used only to describe the source of the data.

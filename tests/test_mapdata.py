@@ -95,4 +95,14 @@ assert [x["speed"] for x in h.get("flow_11")] == [g.average_speed, 40.0]
 h.add(None, now + timedelta(hours=25))
 assert h.get("flow_11") == [] and h.get("nope") == []
 assert md.point_payload(gp["flow_11"], "E1", None)["attributes"]["tv_key"] == "flow_11"
+# stored history: dump -> JSON -> restore keeps recent points and skips old/broken rows
+import json as _json
+h2 = md.SpeedHistory(); h2.add(gd, now); h2.add(later, now)
+stored = _json.loads(_json.dumps(h2.dump()))
+stored["flow_99"] = [["not a date", 1, 2, 3], [None]]
+h3 = md.SpeedHistory(); h3.restore(stored, now)
+assert h3.get("flow_11") == h2.get("flow_11") and h3.get("flow_99") == []
+h4 = md.SpeedHistory(); h4.restore(stored, now + timedelta(hours=25))
+assert h4.get("flow_11") == []
+h3.restore("garbage", now)
 print("MAPDATA OK")

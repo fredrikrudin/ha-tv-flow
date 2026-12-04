@@ -109,7 +109,7 @@ height: 450
 
 Kartan startar inzoomad på **vald radie**. Vill du se lite mer av omgivningen anger du en marginal under **Konfigurera → Dashboard och karta → Marginal runt området vid start** (t.ex. 10 km). Knappen ⌖ under +/– (eller ett klick på hemmarkören) går tillbaka till samma vy, och kartan zoomar om automatiskt när du ändrar plats eller radie.
 
-Kortet laddar kartbiblioteket Leaflet från `unpkg.com` och kartbilder från OpenStreetMap, så webbläsaren behöver internetåtkomst.
+Kartbiblioteket Leaflet följer med integrationen (levereras av Home Assistant). Bara kartbilderna kommer från OpenStreetMap, så webbläsaren behöver internetåtkomst för bakgrundskartan.
 
 ### Trafikläge nu – aktuell trafik i en blick
 
@@ -324,7 +324,8 @@ Text som kommer direkt från Trafikverket, till exempel vägnamn, varningar, ors
 - **"Ogiltig API-nyckel"** – kontrollera att hela nyckeln är inklistrad. Om nyckeln senare slutar fungera ber Home Assistant automatiskt om en ny.
 - **Inga mätpunkter** – det finns inga trafikflödesdetektorer inom radien. Öka radien eller välj en plats nära en större väg.
 - **Inget väder / tomma värden** – öppna `sensor.tv_flow_data_usage` → attribut. `errors` visar eventuella fel per datatyp från Trafikverket och `raw_counts` hur många poster som kom tillbaka. Ett fel i en datatyp stoppar inte de andra.
-- **"Invalid query attribute …"** – godtar Trafikverket inte ett fält hämtas den datamängden automatiskt utan fältlista. Fungerar inte heller det stängs datamängden av, och resten fortsätter fungera. Se attributen `rejected_fields`, `fetched_without_field_list`, `disabled_data_sets` och `schema_overrides` på `sensor.tv_flow_data_usage`, och rapportera gärna som ett issue.
+- **Diagnostik för felrapporter** – *Inställningar → Enheter och tjänster → Trafikverket Trafikkarta → ⋮ → Ladda ner diagnostik*. Filen visar inställningar, fel per datamängd och antal; API-nyckeln och positionen tas bort.
+- **"Invalid query attribute …"** – godtar Trafikverket inte ett fält hämtas den datamängden automatiskt utan fältlista. Fungerar inte heller det pausas datamängden i en timme (och provas sedan igen), och resten fortsätter fungera. Se attributen `rejected_fields`, `fetched_without_field_list`, `disabled_data_sets` och `schema_overrides` på `sensor.tv_flow_data_usage`, och rapportera gärna som ett issue.
 - **API-fel om fält** – stäng av "Hämta bara de fält som används".
 - Debuglogg:
 
@@ -356,6 +357,6 @@ Alla ändringar per version finns i [CHANGELOG.sv.md](CHANGELOG.sv.md) (engelska
 ## Licens
 
 [CC BY-NC 4.0](LICENSE) – fri att använda, dela och ändra för icke-kommersiellt bruk med angivande av upphovsperson.
-Data kommer från Trafikverkets öppna API och används enligt Trafikverkets villkor. Kartdata © OpenStreetMap-bidragsgivare.
+Data kommer från Trafikverkets öppna API och används enligt Trafikverkets villkor. Kartdata © OpenStreetMap-bidragsgivare. Innehåller [Leaflet](https://leafletjs.com) 1.9.4 (BSD 2-Clause, se `www/leaflet/LICENSE`).
 
 Projektet är inte knutet till, godkänt av eller sponsrat av Trafikverket. Namnet Trafikverket används bara för att beskriva var datan kommer ifrån.

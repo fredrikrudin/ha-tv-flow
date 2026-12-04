@@ -9,6 +9,18 @@ The newest version is at the top. Every release on GitHub is tagged `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [1.10.0] – 2026-12-04
+
+### Added
+- **Diagnostics download** (*Settings → Devices & services → Trafikverket Trafikkarta → ⋮ → Download diagnostics*) for bug reports: settings, errors and paused data sets, rejected fields, schema versions and counts. The API key and the position are removed.
+
+### Changed
+- **Leaflet is bundled** with the integration (1.9.4, BSD 2-Clause) instead of being loaded from unpkg.com: the map card no longer depends on a third-party CDN and the browser no longer contacts it. unpkg.com is only a fallback.
+- **The speed history survives reloads and restarts.** It is stored with Home Assistant's storage (at most every 10 minutes, and when the integration stops) and deleted when the location is removed. Before, it was lost when settings were changed.
+- **Paused data sets are tried again after an hour.** A data set that Trafikverket rejects (e.g. *Situation is temporarily unavailable*) used to stay off until Home Assistant restarted.
+- The map points are built once per fetch and shared by the entities, the sensors and the cards, instead of once per card request.
+- Distances in the map card's popups use the local number format (4,4 km).
+
 ## [1.9.0] – 2026-11-27
 
 ### Added
