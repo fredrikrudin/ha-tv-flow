@@ -85,6 +85,9 @@ const TV_I18N = {
       (n.hidden ? ` (${n.hidden} ${n.hidden === 1 ? "kategori dold" : "kategorier dolda"})` : "") +
       ` · senaste mätning ${n.newest} · uppdateras var ${n.interval} min`,
     not_found: "Hittar ingen Trafikverket Trafikkarta-integration.",
+    data_sets: { TrafficFlow: "Trafikflöde", RoadCondition: "Väglag", WeatherObservation: "Väder", Situation: "Händelser" },
+    problem: (names, msg) => `⚠ ${names} saknas just nu – Trafikverket svarar: ${msg}`,
+    fetch_failed: (since, msg) => `⚠ Senaste hämtningen misslyckades (data från ${since}): ${msg}`,
     road_text: { 1: "Normalt", 2: "Besvärligt (risk för)", 3: "Mycket besvärligt", 4: "Is- och snövägbana" },
     event_text: { Olycka: "Olycka", Hinder: "Hinder", Vägarbete: "Vägarbete" },
     side: {
@@ -139,6 +142,9 @@ const TV_I18N = {
       (n.hidden ? ` (${n.hidden} ${n.hidden === 1 ? "category hidden" : "categories hidden"})` : "") +
       ` · latest measurement ${n.newest} · updated every ${n.interval} min`,
     not_found: "No Trafikverket Trafikkarta integration found.",
+    data_sets: { TrafficFlow: "Traffic flow", RoadCondition: "Road conditions", WeatherObservation: "Weather", Situation: "Events" },
+    problem: (names, msg) => `⚠ ${names} missing right now – Trafikverket says: ${msg}`,
+    fetch_failed: (since, msg) => `⚠ The last fetch failed (data from ${since}): ${msg}`,
     road_text: { 1: "Normal", 2: "Difficult (risk of)", 3: "Very difficult", 4: "Ice and snow" },
     event_text: { Olycka: "Accident", Hinder: "Obstacle", Vägarbete: "Road works" },
     side: {
@@ -309,6 +315,7 @@ class TrafikverketMapCard extends HTMLElement {
         .area-btn { display: flex !important; align-items: center; justify-content: center; color: #333; }
         .dark .area-btn, .area-btn:hover { color: #1976d2; }
         .footer { padding: 4px 16px 8px; font-size: 11px; color: var(--secondary-text-color); }
+        .footer .warn { display: block; margin-top: 3px; color: var(--warning-color, #ff9800); }
       </style>
       <ha-card>
         ${this._config.title ? `<div class="header">${esc(this._config.title)}</div>` : ""}
@@ -728,6 +735,26 @@ class TrafikverketMapCard extends HTMLElement {
       ? t.footer({ flow: n.flow, road: n.road, sit: n.situation, weather: n.weather, hidden: hidden.size,
                    newest: fmtTime(newest, loc), interval: home.attributes.scan_interval_min })
       : t.not_found;
+    // Explain missing data: a data set Trafikverket rejects, or a failed fetch.
+    const ids = (home && home.attributes.entity_ids) || {};
+    const usage = ids.data_usage && this._hass.states[ids.data_usage];
+    const ua = (usage && usage.attributes) || {};
+    const warnings = [];
+    if (ua.last_fetch_ok === false && ua.last_error) {
+      warnings.push(t.fetch_failed(fmtTime(ua.last_success, loc), ua.last_error));
+    }
+    const errors = ua.errors || {};
+    const failing = [...new Set([...Object.keys(errors), ...(ua.disabled_data_sets || [])])];
+    if (failing.length) {
+      const msg = errors[failing[0]] || "";
+      warnings.push(t.problem(failing.map((k) => t.data_sets[k] || k).join(", "), msg).replace(/: $/, ""));
+    }
+    for (const w of warnings) {
+      const el = document.createElement("span");
+      el.className = "warn";
+      el.textContent = w;
+      footer.appendChild(el);
+    }
   }
 }
 

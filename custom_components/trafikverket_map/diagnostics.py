@@ -30,6 +30,8 @@ async def async_get_config_entry_diagnostics(
         },
         "settings": async_redact_data(asdict(coordinator.settings), TO_REDACT),
         "last_update_success": coordinator.last_update_success,
+        "last_success": coordinator.last_success.isoformat() if coordinator.last_success else None,
+        "last_error": None if coordinator.last_exception is None else str(coordinator.last_exception),
         "requests": coordinator.request_count,
         "total_bytes": coordinator.total_bytes,
         "client": {

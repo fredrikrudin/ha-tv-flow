@@ -9,6 +9,16 @@ Nyaste versionen står överst. Varje release på GitHub har taggen `vX.Y.Z`.
 
 ## [Ej släppt]
 
+## [1.12.1] – 2026-12-19
+
+### Rättat
+- **Korten visade "Hittar ingen Trafikverket Trafikkarta-integration" efter en misslyckad hämtning** trots att kartan fortfarande visade de senaste punkterna. En misslyckad hämtning gjorde alla sensorer otillgängliga, och en otillgänglig sensor har inga attribut – inte heller hempositionen som korten letar efter på `sensor.tv_flow_flow_sites`. Den sensorn är nu alltid tillgänglig (värdet är *okänt* när färsk data saknas).
+- **Korta avbrott hos Trafikverket gör inte längre entiteterna otillgängliga.** De senaste värdena behålls i tre hämtintervall (minst 15 minuter) efter en misslyckad hämtning.
+
+### Tillagt
+- Kartkortets sidfot förklarar data som saknas: *⚠ Trafikflöde saknas just nu – Trafikverket svarar: …* när Trafikverket avvisar en datamängd, och *⚠ Senaste hämtningen misslyckades (data från 09:30): …* när en hämtning misslyckas.
+- `sensor.tv_flow_data_usage` är alltid tillgänglig och har de nya attributen `last_fetch_ok`, `last_success` och `last_error`; diagnostikfilen innehåller dem också.
+
 ## [1.12.0] – 2026-12-04
 
 ### Tillagt

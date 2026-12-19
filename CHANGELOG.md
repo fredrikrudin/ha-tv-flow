@@ -9,6 +9,16 @@ The newest version is at the top. Every release on GitHub is tagged `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [1.12.1] – 2026-12-19
+
+### Fixed
+- **The cards said "No Trafikverket Trafikkarta integration found" after a failed fetch** while the map still showed the last points. A failed fetch made every sensor unavailable, and an unavailable sensor has no attributes – including the home position the cards look for on `sensor.tv_flow_flow_sites`. That sensor now always stays available (its value is *unknown* when there is no fresh data).
+- **Short outages at Trafikverket no longer make the entities unavailable.** The last values are kept for three fetch intervals (at least 15 minutes) after a failed fetch.
+
+### Added
+- The map card's footer explains missing data: *⚠ Traffic flow missing right now – Trafikverket says: …* when Trafikverket rejects a data set, and *⚠ The last fetch failed (data from 09:30): …* when a fetch fails.
+- `sensor.tv_flow_data_usage` is always available and has the new attributes `last_fetch_ok`, `last_success` and `last_error`; the diagnostics download includes them too.
+
 ## [1.12.0] – 2026-12-04
 
 ### Added

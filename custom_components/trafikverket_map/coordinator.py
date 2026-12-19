@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 from typing import Any
 
@@ -179,6 +179,23 @@ class TrafikverketCoordinator(DataUpdateCoordinator[TrafikverketData]):
         # Road and place per site (set in async_setup_entry when the setting is on).
         self.site_names: SiteNames | None = None
         self._naming = False
+        # When the last successful fetch finished (for the grace period below).
+        self.last_success: datetime | None = None
+
+    @property
+    def data_fresh(self) -> bool:
+        """True while the latest data is usable.
+
+        A failed fetch (Trafikverket busy, a network hiccup) does not make the
+        entities unavailable at once: the last data stays for three fetch
+        intervals, at least 15 minutes.
+        """
+        if self.data is None or self.last_success is None:
+            return False
+        if self.last_update_success:
+            return True
+        grace = max(3 * self.settings.scan_interval_min, 15)
+        return dt_util.utcnow() - self.last_success < timedelta(minutes=grace)
 
     def points(self, lang: str) -> list[MapPoint]:
         """Map points for the current data (shared by entities, sensors and websocket)."""
@@ -219,7 +236,8 @@ class TrafikverketCoordinator(DataUpdateCoordinator[TrafikverketData]):
             raise UpdateFailed(str(err)) from err
         self.total_bytes += data.response_bytes
         self.request_count += 1
-        self.speed_history.add(data, dt_util.utcnow())
+        self.last_success = dt_util.utcnow()
+        self.speed_history.add(data, self.last_success)
         self._history_store.async_delay_save(self.speed_history.dump, HISTORY_SAVE_DELAY)
         if self.site_names is not None and not self._naming:
             self._naming = True

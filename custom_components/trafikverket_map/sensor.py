@@ -228,6 +228,11 @@ class _Base(CoordinatorEntity[TrafikverketCoordinator], SensorEntity):
             configuration_url="https://api.trafikinfo.trafikverket.se/",
         )
 
+    @property
+    def available(self) -> bool:
+        # Keep the last values through a short outage at Trafikverket (see coordinator.data_fresh).
+        return self.coordinator.data_fresh
+
 
 class TrafikverketSensor(_Base):
     """A summary value computed from the latest data."""
@@ -249,8 +254,17 @@ class TrafikverketSensor(_Base):
         self.entity_id = f"sensor.tv_flow_{description.key}"
 
     @property
+    def available(self) -> bool:
+        # The "flow_sites" sensor carries the home position and settings the cards
+        # use to find this location: it must stay available (with its attributes)
+        # even when Trafikverket cannot be reached; its value is then unknown.
+        if self.entity_description.key == "flow_sites":
+            return True
+        return super().available
+
+    @property
     def native_value(self) -> Any:
-        if self.coordinator.data is None:
+        if self.coordinator.data is None or not self.coordinator.data_fresh:
             return None
         return self.entity_description.value_fn(self.coordinator.data)
 
@@ -337,13 +351,22 @@ class TrafikverketDataUsageSensor(_Base):
         self.entity_id = "sensor.tv_flow_data_usage"
 
     @property
+    def available(self) -> bool:
+        # Always available: its attributes explain what goes wrong when fetches fail.
+        return True
+
+    @property
     def native_value(self) -> float:
         return round(self.coordinator.total_bytes / (1024 * 1024), 3)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         d = self.coordinator.data
+        c = self.coordinator
         return {
+            "last_fetch_ok": c.last_update_success,
+            "last_success": c.last_success.isoformat() if c.last_success else None,
+            "last_error": None if c.last_update_success or c.last_exception is None else str(c.last_exception),
             "requests": self.coordinator.request_count,
             "raw_counts": d.raw_counts if d else {},
             "errors": d.errors if d else {},

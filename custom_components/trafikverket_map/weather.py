@@ -64,7 +64,8 @@ class TrafikverketWeather(CoordinatorEntity[TrafikverketCoordinator], WeatherEnt
 
     @property
     def available(self) -> bool:
-        return super().available and self._w is not None
+        # Stays available through a short outage (see coordinator.data_fresh).
+        return self.coordinator.data_fresh and self._w is not None
 
     @property
     def condition(self) -> str | None:
