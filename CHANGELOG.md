@@ -9,6 +9,11 @@ The newest version is at the top. Every release on GitHub is tagged `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [1.12.2] – 2026-12-19
+
+### Fixed
+- **The cards found no integration when traffic flow was not fetched** (traffic flow switched off in the settings): the home position and settings the cards look for were only on `sensor.tv_flow_flow_sites`, which is not created then. They are now also on `sensor.tv_flow_data_usage`, which always exists. The automatic dashboard no longer mistakes that sensor for the site count.
+
 ## [1.12.1] – 2026-12-19
 
 ### Fixed

@@ -201,13 +201,14 @@ async def async_setup_entry(
 
     # The "flow_sites" sensor lists the entity ids of its siblings for the
     # generated dashboard; refresh it once they are all registered.
-    home = next((e for e in entities if getattr(e, "entity_description", None)
-                 and e.entity_description.key == "flow_sites"), None)
+    homes = [e for e in entities if isinstance(e, TrafikverketDataUsageSensor) or (
+        getattr(e, "entity_description", None) and e.entity_description.key == "flow_sites")]
 
     @callback
     def _refresh(_now) -> None:
-        if home is not None and home.hass is not None:
-            home.async_write_ha_state()
+        for home in homes:
+            if home.hass is not None:
+                home.async_write_ha_state()
 
     entry.async_on_unload(async_call_later(hass, 5, _refresh))
 
@@ -232,6 +233,53 @@ class _Base(CoordinatorEntity[TrafikverketCoordinator], SensorEntity):
     def available(self) -> bool:
         # Keep the last values through a short outage at Trafikverket (see coordinator.data_fresh).
         return self.coordinator.data_fresh
+
+    def _sibling_entity_ids(self) -> dict[str, str]:
+        """Entity ids of this location's entities, for the generated dashboard."""
+        reg = er.async_get(self.hass)
+        eid = self._entry.entry_id
+        out: dict[str, str] = {}
+        for desc in SENSORS:
+            if entity_id := reg.async_get_entity_id("sensor", DOMAIN, f"{eid}_{desc.key}"):
+                out[desc.key] = entity_id
+        if entity_id := reg.async_get_entity_id("sensor", DOMAIN, f"{eid}_data_usage"):
+            out["data_usage"] = entity_id
+        if entity_id := reg.async_get_entity_id("weather", DOMAIN, f"{eid}_weather"):
+            out["weather"] = entity_id
+        return out
+
+    def _home_attributes(self) -> dict[str, Any]:
+        """Home position and settings: what the cards and the dashboard need to find this location.
+
+        On "flow_sites" and on the data usage sensor (which always exists, also
+        when traffic flow is not fetched).
+        """
+        s = self.coordinator.settings
+        return {
+            "trafikverket_home": True,
+            "config_entry_id": self._entry.entry_id,
+            "home_latitude": s.latitude,
+            "home_longitude": s.longitude,
+            "radius_km": s.radius_km,
+            "weather_radius_km": s.weather_radius_km,
+            "scan_interval_min": s.scan_interval_min,
+            "map_style": s.map_style,
+            "dashboard_sections": list(s.dashboard_sections),
+            "map_height": s.map_height,
+            "map_zoom_margin_km": s.map_zoom_margin_km,
+            "show_road_works": s.show_road_works,
+            "event_marker_style": s.event_marker_style,
+            "map_entities": s.map_entities,
+            "entity_ids": self._sibling_entity_ids(),
+        }
+
+    # Home metadata is not history worth keeping.
+    _unrecorded_attributes = frozenset({
+        "trafikverket_home", "config_entry_id", "home_latitude", "home_longitude",
+        "radius_km", "weather_radius_km", "scan_interval_min", "map_style",
+        "dashboard_sections", "map_height", "map_zoom_margin_km", "entity_ids",
+        "show_road_works", "event_marker_style", "map_entities",
+    })
 
 
 class TrafikverketSensor(_Base):
@@ -268,44 +316,13 @@ class TrafikverketSensor(_Base):
             return None
         return self.entity_description.value_fn(self.coordinator.data)
 
-    def _sibling_entity_ids(self) -> dict[str, str]:
-        """Entity ids of this location's entities, for the generated dashboard."""
-        reg = er.async_get(self.hass)
-        eid = self._entry.entry_id
-        out: dict[str, str] = {}
-        for desc in SENSORS:
-            if entity_id := reg.async_get_entity_id("sensor", DOMAIN, f"{eid}_{desc.key}"):
-                out[desc.key] = entity_id
-        if entity_id := reg.async_get_entity_id("sensor", DOMAIN, f"{eid}_data_usage"):
-            out["data_usage"] = entity_id
-        if entity_id := reg.async_get_entity_id("weather", DOMAIN, f"{eid}_weather"):
-            out["weather"] = entity_id
-        return out
-
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         d = self.coordinator.data
         key = self.entity_description.key
         s = self.coordinator.settings
         if key == "flow_sites":
-            # The map card reads home position and radius from here.
-            return {
-                "trafikverket_home": True,
-                "config_entry_id": self._entry.entry_id,
-                "home_latitude": s.latitude,
-                "home_longitude": s.longitude,
-                "radius_km": s.radius_km,
-                "weather_radius_km": s.weather_radius_km,
-                "scan_interval_min": s.scan_interval_min,
-                "map_style": s.map_style,
-                "dashboard_sections": list(s.dashboard_sections),
-                "map_height": s.map_height,
-                "map_zoom_margin_km": s.map_zoom_margin_km,
-                "show_road_works": s.show_road_works,
-                "event_marker_style": s.event_marker_style,
-                "map_entities": s.map_entities,
-                "entity_ids": self._sibling_entity_ids(),
-            }
+            return self._home_attributes()
         if self.entity_description.group == "weather" and d and d.nearest_weather:
             w = d.nearest_weather
             attrs: dict[str, Any] = {
@@ -364,6 +381,7 @@ class TrafikverketDataUsageSensor(_Base):
         d = self.coordinator.data
         c = self.coordinator
         return {
+            **self._home_attributes(),
             "last_fetch_ok": c.last_update_success,
             "last_success": c.last_success.isoformat() if c.last_success else None,
             "last_error": None if c.last_update_success or c.last_exception is None else str(c.last_exception),

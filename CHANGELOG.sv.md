@@ -9,6 +9,11 @@ Nyaste versionen står överst. Varje release på GitHub har taggen `vX.Y.Z`.
 
 ## [Ej släppt]
 
+## [1.12.2] – 2026-12-19
+
+### Rättat
+- **Korten hittade ingen integration när trafikflöde inte hämtades** (trafikflöde avstängt i inställningarna): hempositionen och inställningarna som korten letar efter fanns bara på `sensor.tv_flow_flow_sites`, som då inte skapas. De finns nu även på `sensor.tv_flow_data_usage`, som alltid finns. Den automatiska dashboarden tar inte längre den sensorn för antalet mätpunkter.
+
 ## [1.12.1] – 2026-12-19
 
 ### Rättat

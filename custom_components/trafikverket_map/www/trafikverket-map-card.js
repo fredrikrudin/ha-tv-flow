@@ -1055,7 +1055,9 @@ class TvFlowDashboardStrategy {
       return { title, views: [{ title, cards: [{ type: "markdown", content: d.not_found }] }] };
     }
     const a = home.attributes;
-    const ids = { flow_sites: home.entity_id, ...(a.entity_ids || {}) };
+    // The home sensor is "flow_sites", or the data usage sensor when traffic flow is not fetched.
+    const ids = { ...(a.entity_ids || {}) };
+    if (!ids.flow_sites && home.entity_id !== ids.data_usage) ids.flow_sites = home.entity_id;
     const entry = a.config_entry_id;
     const order = Array.isArray(a.dashboard_sections) && a.dashboard_sections.length
       ? a.dashboard_sections
