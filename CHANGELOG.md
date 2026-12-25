@@ -9,6 +9,11 @@ The newest version is at the top. Every release on GitHub is tagged `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [1.13.1] – 2026-12-25
+
+### Changed
+- **Road watch is about half as tall and uses MDI icons instead of text labels:** one row per section with an icon (road condition by severity, road weather, traffic), values as icon + number (surface/air temperature, grip, precipitation by type, average/lowest speed, flow), events as one line each with a type icon (accident, obstacle, road works, …), the status and every alert line with an icon, and *Change road* as an icon button. The texts remain as tooltips and for screen readers.
+
 ## [1.13.0] – 2026-12-25
 
 ### Added

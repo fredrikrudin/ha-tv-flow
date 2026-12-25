@@ -9,6 +9,11 @@ Nyaste versionen står överst. Varje release på GitHub har taggen `vX.Y.Z`.
 
 ## [Ej släppt]
 
+## [1.13.1] – 2026-12-25
+
+### Ändrat
+- **Vägbevakning är ungefär hälften så hög och använder MDI-ikoner i stället för textetiketter:** en rad per sektion med en ikon (väglag efter allvarlighet, vägväder, trafik), värden som ikon + tal (vägbanans/luftens temperatur, friktion, nederbörd efter typ, medel-/lägsta hastighet, flöde), händelser på en rad var med typikon (olycka, hinder, vägarbete …), status och varje larmrad med ikon, och *Byt väg* som ikonknapp. Texterna finns kvar som verktygstips och för skärmläsare.
+
 ## [1.13.0] – 2026-12-25
 
 ### Tillagt

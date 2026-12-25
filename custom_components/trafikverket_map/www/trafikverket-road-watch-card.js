@@ -115,6 +115,22 @@
   const EVENT_COLOR = { Olycka: "#e53935", Hinder: "#fb8c00", Vägarbete: "#8d6e63" };
   const STATUS_COLOR = { accident: "#e53935", warning: "#ef6c00", disturbance: "#f9a825", clear: "#43a047", unknown: "#9e9e9e" };
   const WEATHER_MATCH_KM = 2;
+  const COND_ICON = { 1: "mdi:road-variant", 2: "mdi:car-traction-control", 3: "mdi:alert", 4: "mdi:snowflake-alert" };
+  const EVENT_ICON = { Olycka: "mdi:car-emergency", Hinder: "mdi:alert-octagon", Vägarbete: "mdi:account-hard-hat",
+                       Restriktion: "mdi:sign-caution", Färjor: "mdi:ferry", Viktig: "mdi:alert-circle", Trafikmeddelande: "mdi:message-alert" };
+  const ALERT_ICON = { accident: "mdi:car-emergency", obstacle: "mdi:alert-octagon", queue: "mdi:car-brake-alert",
+                       slow: "mdi:speedometer-slow", slippery: "mdi:snowflake-alert", difficult: "mdi:road-variant",
+                       roadworks: "mdi:account-hard-hat", event: "mdi:information-outline" };
+  const STATUS_ICON = { accident: "mdi:car-emergency", warning: "mdi:alert", disturbance: "mdi:alert-circle-outline",
+                        clear: "mdi:check-circle", unknown: "mdi:help-circle-outline" };
+
+  /** An MDI icon (Home Assistant's ha-icon); the label becomes its tooltip and accessible name. */
+  const icon = (name, label, color, size) =>
+    `<ha-icon icon="${name}"${label ? ` title="${esc(label)}" aria-label="${esc(label)}"` : ' aria-hidden="true"'}` +
+    ` style="${color ? `color:${color};` : ""}${size ? `--mdc-icon-size:${size}px;` : ""}"></ha-icon>`;
+  /** Icon + value, label as tooltip. */
+  const chip = (name, label, value, color, small, html) =>
+    `<span class="kv" title="${esc(label)}">${icon(name, label, "", 18)}<b${color ? ` style="color:${color}"` : ""}${small ? ' class="s"' : ""}>${html ? value : esc(value)}</b></span>`;
   const ALERTS = ["accident", "obstacle", "queue", "slow", "slippery", "difficult", "roadworks", "event"];
   const DEFAULT_ALERTS = ["accident", "obstacle", "queue", "slippery"];
   // Alerts shown in red; the others in orange.
@@ -346,10 +362,10 @@
     _banner(alerts, t) {
       if (!alerts.length) return "";
       const severe = alerts.some((a) => SEVERE.has(a.key));
+      const color = severe ? "#e53935" : "#ef6c00";
       const shown = alerts.slice(0, 4);
-      return `<div class="alert ${severe ? "severe" : ""}" role="alert">
-        <div class="at"><span class="pulse"></span>${esc(t.alert_title(alerts.length))}</div>
-        ${shown.map((a) => `<div class="ai" data-entity="${esc(a.entity)}" tabindex="0">${esc(a.text)}</div>`).join("")}
+      return `<div class="alert ${severe ? "severe" : ""}" role="alert" aria-label="${esc(t.alert_title(alerts.length))}">
+        ${shown.map((a) => `<div class="ai" data-entity="${esc(a.entity)}" tabindex="0">${icon(ALERT_ICON[a.key], "", color, 18)}<span>${esc(a.text)}</span></div>`).join("")}
         ${alerts.length > shown.length ? `<div class="ai more-al">+${alerts.length - shown.length}</div>` : ""}
       </div>`;
     }
@@ -382,9 +398,9 @@
         const title = c.title || roadLabel(road, lang);
         header = `<div class="head">
             <div class="shield${/^\d+$/.test(road) ? " num" : ""}">${esc(/^\d+$/.test(road) ? road : roadLabel(road, lang))}</div>
-            <div class="ht">${c.title ? `<div class="name">${esc(title)}</div>` : ""}
-              <div class="status" style="--c:${STATUS_COLOR[status]}"><span class="sd"></span>${esc(t.status[status])}</div></div>
-            ${c.road ? "" : `<button class="change" title="${esc(t.change)}">${esc(t.change)}</button>`}
+            <div class="ht">${c.title ? `<span class="name">${esc(title)}</span>` : ""}</div>
+            <span class="status" style="--c:${STATUS_COLOR[status]}">${icon(STATUS_ICON[status], t.status[status], STATUS_COLOR[status], 18)}${esc(t.status[status])}</span>
+            ${c.road ? "" : `<button class="change" title="${esc(t.change)}" aria-label="${esc(t.change)}">${icon("mdi:swap-horizontal", t.change)}</button>`}
           </div>`;
         body = status === "unknown"
           ? `<div class="empty">${esc(t.nothing(roadLabel(road, lang)))}</div>`
@@ -397,7 +413,7 @@
 
       root.innerHTML = `
         <style>
-          ha-card { display: block; overflow: hidden; color: var(--primary-text-color); padding-bottom: 6px; }
+          ha-card { display: block; overflow: hidden; color: var(--primary-text-color); padding-bottom: 4px; }
           .empty, .pick { padding: 16px; }
           .muted { color: var(--secondary-text-color); font-size: .9em; }
           .pick .title { font-size: 1.2em; margin-bottom: 6px; }
@@ -406,48 +422,49 @@
                   background: var(--secondary-background-color, rgba(127,127,127,.12)); }
           .chip span { opacity: .55; font-weight: 400; margin-left: 4px; }
           .chip:hover, .chip:focus-visible { outline: 2px solid var(--primary-color); }
-          .head { display: flex; align-items: center; gap: 12px; padding: 14px 16px 6px; }
-          .shield { background: #2e7d32; color: #fff; font-weight: 700; padding: 4px 10px; border-radius: 6px;
-                    border: 2px solid #fff; box-shadow: 0 0 0 1px #2e7d32; font-size: 1.15em; white-space: nowrap; }
+          .head { display: flex; align-items: center; gap: 10px; padding: 10px 12px 6px; }
+          .shield { background: #2e7d32; color: #fff; font-weight: 700; padding: 2px 8px; border-radius: 5px;
+                    border: 2px solid #fff; box-shadow: 0 0 0 1px #2e7d32; white-space: nowrap; }
           .ht { flex: 1; min-width: 0; }
-          .name { font-size: 1.1em; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-          .status { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--c); }
-          .sd { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent); }
-          .change { all: unset; cursor: pointer; color: var(--primary-color); font-size: .85em; font-weight: 500; }
-          section { padding: 8px 16px; border-top: 1px solid var(--divider-color, rgba(127,127,127,.15)); }
-          h3 { margin: 0 0 6px; font-size: .8em; font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
-               color: var(--secondary-text-color); display: flex; justify-content: space-between; }
-          h3 span { text-transform: none; letter-spacing: 0; font-weight: 400; }
-          .big { font-size: 1.15em; font-weight: 500; display: flex; align-items: center; gap: 8px; }
-          .bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin: 6px 0 4px; gap: 2px; }
+          .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+          .status { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; color: var(--c); white-space: nowrap; font-size: .9em; }
+          .change { all: unset; cursor: pointer; color: var(--secondary-text-color); display: inline-flex; padding: 2px; border-radius: 50%; }
+          .change:hover, .change:focus-visible { color: var(--primary-color); }
+          .row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 12px; }
+          .row > ha-icon { color: var(--secondary-text-color); flex: none; margin-top: 1px; }
+          .rc { flex: 1; min-width: 0; }
+          .line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 24px; }
+          .cnt { margin-left: auto; font-size: .8em; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+          .wn { display: inline-flex; align-items: center; gap: 3px; color: #ef6c00; font-size: .85em; }
+          .bar { display: flex; height: 4px; border-radius: 2px; overflow: hidden; margin-top: 4px; gap: 2px; }
           .bar i { display: block; height: 100%; }
-          .warn { color: #ef6c00; font-size: .9em; margin-top: 4px; }
-          .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; }
-          .kpi b { display: block; font-size: 1.25em; font-variant-numeric: tabular-nums; }
-          .kpi span { font-size: .78em; color: var(--secondary-text-color); }
-          .ev { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; cursor: pointer; border-radius: 6px; }
-          .ev + .ev { border-top: 1px solid var(--divider-color, rgba(127,127,127,.1)); }
+          .sub { font-size: .82em; color: var(--secondary-text-color); margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+          .kvs { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: center; min-height: 24px; }
+          .kv { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+          .kv ha-icon { color: var(--secondary-text-color); }
+          .kv b { font-weight: 500; }
+          .kv b.s { font-weight: 400; font-size: .9em; }
+          .kv small { font-weight: 400; color: var(--secondary-text-color); font-size: .8em; }
+          .events { padding: 2px 6px 4px; }
+          .ev { display: flex; gap: 8px; align-items: center; padding: 4px 6px; cursor: pointer; border-radius: 6px; }
           .ev:hover, .ev:focus-visible { background: var(--secondary-background-color, rgba(127,127,127,.08)); outline: none; }
-          .ev .ic { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: none; }
-          .ev .tx { flex: 1; min-width: 0; }
-          .ev .h { font-weight: 500; }
-          .ev .s { font-size: .82em; color: var(--secondary-text-color); }
-          .ev .d { font-size: .82em; color: var(--secondary-text-color); white-space: nowrap; }
-          .more { all: unset; cursor: pointer; color: var(--primary-color); font-weight: 500; font-size: .9em; padding-top: 4px; display: inline-block; }
+          .ev ha-icon { flex: none; --mdc-icon-size: 20px; }
+          .et { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92em; }
+          .et small { color: var(--secondary-text-color); }
+          .ed { font-size: .78em; color: var(--secondary-text-color); white-space: nowrap; }
+          .more { all: unset; cursor: pointer; color: var(--primary-color); font-weight: 500; font-size: .85em; padding: 2px 6px; }
           .ok { color: var(--secondary-text-color); }
           ha-card.frame-warn { box-shadow: 0 0 0 2px #ef6c00; }
           ha-card.frame-severe { box-shadow: 0 0 0 2px #e53935; }
-          .alert { margin: 4px 12px 8px; padding: 10px 12px; border-radius: 10px; background: rgba(239,108,0,.14);
-                   border-left: 4px solid #ef6c00; }
+          .alert { margin: 2px 10px 6px; padding: 6px 10px; border-radius: 8px; background: rgba(239,108,0,.14); border-left: 3px solid #ef6c00; }
           .alert.severe { background: rgba(229,57,53,.15); border-left-color: #e53935; }
-          .alert .at { font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: #ef6c00; }
-          .alert.severe .at { color: #e53935; }
-          .pulse { width: 10px; height: 10px; border-radius: 50%; background: currentColor; animation: tvpulse 1.6s infinite; }
-          @keyframes tvpulse { 0% { box-shadow: 0 0 0 0 currentColor; } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-          @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
-          .alert .ai { padding: 3px 0; cursor: pointer; }
-          .alert .ai:hover, .alert .ai:focus-visible { text-decoration: underline; outline: none; }
-          .alert .more-al { cursor: default; color: var(--secondary-text-color); }
+          .alert .ai { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; font-size: .92em; }
+          .alert .ai:hover span, .alert .ai:focus-visible span { text-decoration: underline; }
+          .alert .ai:focus-visible { outline: none; }
+          .alert .more-al { cursor: default; color: var(--secondary-text-color); padding-left: 24px; }
+          .alert.severe .ai:first-child ha-icon { animation: tvpulse 1.6s infinite; }
+          @keyframes tvpulse { 50% { opacity: .35; } }
+          @media (prefers-reduced-motion: reduce) { .alert .ai ha-icon { animation: none !important; } }
           .shield.num { background: #1565c0; box-shadow: 0 0 0 1px #1565c0; }
           .click { cursor: pointer; }
         </style>
@@ -476,15 +493,18 @@
         .flatMap((w) => String(w).split(/,\s*/)))].slice(0, 3);
       const bar = [1, 2, 3, 4].filter((k) => byCode[k]).map((k) =>
         `<i style="flex:${byCode[k]};background:${CONDITION[k].color}"></i>`).join("");
-      return `<section>
-        <h3>${esc(t.sec.condition)}<span>${esc(t.sections_normal(byCode[1] || 0, d.roads.length))}</span></h3>
-        <div class="big click" data-entity="${esc(worstRoad.entity_id)}" tabindex="0">
-          <span class="ic" style="width:12px;height:12px;border-radius:50%;background:${info.color}"></span>
-          ${esc(worstRoad.attributes.condition_text || info[lang])}</div>
-        <div class="bar">${bar}</div>
-        ${warnings.length ? `<div class="warn">⚠ ${esc(warnings.join(" · "))}</div>` : ""}
-        ${worstRoad.attributes.location_text && worst > 1 ? `<div class="muted">${esc(worstRoad.attributes.location_text)}</div>` : ""}
-      </section>`;
+      const where = worst > 1 && worstRoad.attributes.location_text ? worstRoad.attributes.location_text : "";
+      return `<div class="row" title="${esc(t.sec.condition)}">
+        ${icon(COND_ICON[worst] || "mdi:road-variant", t.sec.condition, info.color)}
+        <div class="rc">
+          <div class="line click" data-entity="${esc(worstRoad.entity_id)}" tabindex="0">
+            <b>${esc(worstRoad.attributes.condition_text || info[lang])}</b>
+            ${warnings.length ? `<span class="wn">${icon("mdi:alert", "", "#ef6c00", 16)}${esc(warnings.join(" · "))}</span>` : ""}
+            <span class="cnt" title="${esc(t.sections_normal(byCode[1] || 0, d.roads.length))}">${byCode[1] || 0}/${d.roads.length}</span>
+          </div>
+          <div class="bar">${bar}</div>
+          ${where ? `<div class="sub">${esc(where)}</div>` : ""}
+        </div></div>`;
     }
 
     _weather(d, t) {
@@ -496,16 +516,18 @@
       const precip = [...new Set(d.weather.map((w) => w.attributes.precipitation_text)
         .filter((p) => p && !/^(ingen|no|none|uppehåll)/i.test(p)))];
       const f = (v, dec, unit) => (v === null ? "–" : `${v.toLocaleString(loc, { maximumFractionDigits: dec })}${unit}`);
-      const cold = (v) => (v !== null && v <= 0 ? ' style="color:#1e88e5"' : "");
-      return `<section>
-        <h3>${esc(t.sec.weather)}<span>${esc(t.stations(d.weather.length))}</span></h3>
-        <div class="kpis">
-          <div class="kpi"><b${cold(surface)}>${f(surface, 1, "°")}</b><span>${esc(t.surface)} (${esc(t.lowest.toLowerCase())})</span></div>
-          <div class="kpi"><b${cold(air)}>${f(air, 1, "°")}</b><span>${esc(t.air)}</span></div>
-          ${grip !== null ? `<div class="kpi"><b${grip < 0.3 ? ' style="color:#e53935"' : grip < 0.5 ? ' style="color:#ef6c00"' : ""}>${f(grip, 2, "")}</b><span>${esc(t.grip)}</span></div>` : ""}
-          <div class="kpi"><b style="font-size:1em">${esc(precip.length ? precip.join(", ") : t.none_precip)}</b><span>${esc(t.precip)}</span></div>
-        </div>
-      </section>`;
+      const cold = (v) => (v !== null && v <= 0 ? "#1e88e5" : "");
+      const gripColor = grip === null ? "" : grip < 0.3 ? "#e53935" : grip < 0.5 ? "#ef6c00" : "";
+      const pIcon = !precip.length ? "mdi:weather-cloudy" : precip.some((p) => /snö|snow/i.test(p))
+        ? (precip.some((p) => /regn|rain/i.test(p)) ? "mdi:weather-snowy-rainy" : "mdi:weather-snowy") : "mdi:weather-rainy";
+      return `<div class="row" title="${esc(t.sec.weather)} · ${esc(t.stations(d.weather.length))}">
+        ${icon("mdi:weather-partly-snowy-rainy", `${t.sec.weather} · ${t.stations(d.weather.length)}`)}
+        <div class="rc kvs">
+          ${chip("mdi:road", `${t.surface} (${t.lowest.toLowerCase()})`, f(surface, 1, "°"), cold(surface))}
+          ${chip("mdi:thermometer", t.air, f(air, 1, "°"), cold(air))}
+          ${grip !== null ? chip("mdi:car-traction-control", t.grip, f(grip, 2, ""), gripColor) : ""}
+          ${chip(pIcon, t.precip, precip.length ? precip.join(", ") : t.none_precip, "", true)}
+        </div></div>`;
     }
 
     _traffic(d, t) {
@@ -522,21 +544,21 @@
         .sort((a, b) => num(a.attributes.average_speed) - num(b.attributes.average_speed))[0];
       const low = slowest ? num(slowest.attributes.average_speed) : null;
       const place = (s) => s.attributes.place || s.attributes.location || s.attributes.site_label || s.attributes.site_id;
-      const queues = d.sites.filter((s) => num(s.attributes.average_speed) !== null && num(s.attributes.average_speed) < 30);
-      const slow = d.sites.filter((s) => { const v = num(s.attributes.average_speed); return v !== null && v >= 30 && v < 50; });
+      const queueAt = num(this._config.queue_speed) ?? 30, slowAt = num(this._config.slow_speed) ?? 50;
+      const queues = d.sites.filter((s) => num(s.attributes.average_speed) !== null && num(s.attributes.average_speed) < queueAt);
+      const slow = d.sites.filter((s) => { const v = num(s.attributes.average_speed); return v !== null && v >= queueAt && v < slowAt; });
       const f = (v) => (v === null ? "–" : Math.round(v).toLocaleString(loc));
       const names = (list) => [...new Set(list.map(place))].slice(0, 3).join(", ");
-      return `<section>
-        <h3>${esc(t.sec.traffic)}<span>${esc(t.sites(d.sites.length))}</span></h3>
-        <div class="kpis">
-          <div class="kpi"><b style="color:${speedColor(avg)}">${f(avg)}</b><span>km/h · ${esc(t.avg.toLowerCase())}</span></div>
-          <div class="kpi click" ${slowest ? `data-entity="${esc(slowest.entity_id)}" tabindex="0"` : ""}>
-            <b style="color:${speedColor(low)}">${f(low)}</b><span>km/h · ${esc(t.lowest.toLowerCase())}${slowest ? ` (${esc(place(slowest))})` : ""}</span></div>
-          <div class="kpi"><b>${f(flow)}</b><span>${esc(t.veh_h)}</span></div>
-        </div>
-        ${queues.length ? `<div class="warn" style="color:#e53935">⚠ ${esc(t.queue_at(names(queues)))}</div>` : ""}
-        ${!queues.length && slow.length ? `<div class="warn">${esc(t.slow_at(names(slow)))}</div>` : ""}
-      </section>`;
+      const note = queues.length ? `<div class="sub" style="color:#e53935">${icon("mdi:car-brake-alert", "", "#e53935", 16)}${esc(t.queue_at(names(queues)))}</div>`
+        : slow.length ? `<div class="sub" style="color:#ef6c00">${icon("mdi:speedometer-slow", "", "#ef6c00", 16)}${esc(t.slow_at(names(slow)))}</div>` : "";
+      return `<div class="row" title="${esc(t.sec.traffic)} · ${esc(t.sites(d.sites.length))}">
+        ${icon("mdi:car-multiple", `${t.sec.traffic} · ${t.sites(d.sites.length)}`)}
+        <div class="rc"><div class="kvs">
+          ${chip("mdi:speedometer", `${t.avg} km/h`, f(avg), speedColor(avg))}
+          <span class="click" ${slowest ? `data-entity="${esc(slowest.entity_id)}" tabindex="0"` : ""}>${chip("mdi:speedometer-slow",
+            `${t.lowest} km/h${slowest ? ` – ${place(slowest)}` : ""}`, f(low), speedColor(low))}</span>
+          ${chip("mdi:swap-vertical-bold", t.veh_h, `${f(flow)}<small>/h</small>`, "", false, true)}
+        </div>${note}</div></div>`;
     }
 
     _events(d, t) {
@@ -544,26 +566,26 @@
       const list = [...d.events].sort((a, b) =>
         (EVENT_RANK[a.attributes.message_type] ?? 3) - (EVENT_RANK[b.attributes.message_type] ?? 3) ||
         (num(a.state) || 0) - (num(b.state) || 0));
+      if (!list.length) {
+        return `<div class="row">${icon("mdi:check-circle-outline", t.sec.events, "#43a047")}<div class="rc sub ok">${esc(t.no_events)}</div></div>`;
+      }
       const limit = Number(this._config.events) > 0 && !this._expanded ? Number(this._config.events) : list.length;
       const rows = list.slice(0, limit).map((e) => {
         const a = e.attributes;
         const type = t.types[a.message_type] || a.message_type_text || a.message_type || "";
         const when = a.end_time ? t.until(fmtDate(a.end_time, loc))
           : a.until_further_notice ? t.further : a.start_time ? t.since(fmtDate(a.start_time, loc)) : "";
-        const sub = [a.location_text, a.temporary_limit].filter(Boolean).join(" · ");
-        return `<div class="ev" data-entity="${esc(e.entity_id)}" tabindex="0">
-          <span class="ic" style="background:${EVENT_COLOR[a.message_type] || "#1e88e5"}"></span>
-          <div class="tx"><div class="h">${esc(type)}${a.header && a.header !== type ? ` – ${esc(a.header)}` : ""}</div>
-            ${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>
-          <div class="d">${esc(when)}<br>${num(e.state) === null ? "" : `${num(e.state).toLocaleString(loc, { maximumFractionDigits: 1 })} ${t.km}`}</div>
+        const what = [a.header && a.header !== type ? a.header : "", a.location_text].filter(Boolean).join(" · ") || type;
+        const km = num(e.state) === null ? "" : `${num(e.state).toLocaleString(loc, { maximumFractionDigits: 1 })} ${t.km}`;
+        return `<div class="ev" data-entity="${esc(e.entity_id)}" tabindex="0" title="${esc(type)}">
+          ${icon(EVENT_ICON[a.message_type] || "mdi:information-outline", type, EVENT_COLOR[a.message_type] || "#1e88e5")}
+          <span class="et">${esc(what)}${a.temporary_limit ? ` <small>· ${esc(a.temporary_limit)}</small>` : ""}</span>
+          <span class="ed">${esc([when, km].filter(Boolean).join(" · "))}</span>
         </div>`;
       }).join("");
       const more = Number(this._config.events) > 0 && list.length > Number(this._config.events)
         ? `<button class="more">${esc(this._expanded ? t.show_less : t.show_all(list.length))}</button>` : "";
-      return `<section>
-        <h3>${esc(t.sec.events)}<span>${list.length || ""}</span></h3>
-        ${list.length ? rows + more : `<div class="ok">✓ ${esc(t.no_events)}</div>`}
-      </section>`;
+      return `<div class="events">${rows}${more}</div>`;
     }
 
     _details(entityId) {

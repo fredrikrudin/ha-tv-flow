@@ -151,7 +151,7 @@ Everything about one road within the radius: an overall status (*Accident*, *War
 
 **Alerts** – when a chosen condition is met, a banner at the top lists what triggered it (e.g. *Queue at Rotebro (24 km/h)*, *Accident: … – northbound at Rotebro*) and the card's frame turns red (`accident`, `obstacle`, `queue`, `slippery`) or orange (the others). Conditions: `accident`, `obstacle`, `queue`, `slow`, `slippery` (very difficult road condition, ice/snow or low grip), `difficult` (any road condition other than normal), `roadworks`, `event` (any event). With `hide_when_clear: true` the card only appears when something happens.
 
-Which points belong to the road: road condition sections and events by their road number, measurement sites by the road they were named with (see *Map points* above), weather stations by distance. Rows open the details window.
+Which points belong to the road: road condition sections and events by their road number, measurement sites by the road they were named with (see *Map points* above), weather stations by distance. Rows open the details window. Labels are MDI icons; hover (or long-press) for the text.
 
 ### Traffic right now – all sites in a sortable table
 

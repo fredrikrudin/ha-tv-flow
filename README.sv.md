@@ -153,7 +153,7 @@ Allt om en väg inom radien: en samlad status (*Olycka*, *Varning*, *Störning*,
 
 **Larm** – när ett valt villkor uppfylls visar en ruta överst vad som utlöste det (t.ex. *Kö vid Rotebro (24 km/h)*, *Olycka: … – norrgående vid Rotebro*) och kortets ram blir röd (`accident`, `obstacle`, `queue`, `slippery`) eller orange (övriga). Villkor: `accident` (olycka), `obstacle` (hinder), `queue` (kö), `slow` (långsam trafik), `slippery` (mycket besvärligt väglag, is/snö eller låg friktion), `difficult` (allt väglag utom normalt), `roadworks` (vägarbete), `event` (alla händelser). Med `hide_when_clear: true` syns kortet bara när något händer.
 
-Vilka punkter som hör till vägen: väglagssträckor och händelser via vägnumret, mätpunkter via vägen de namngetts med (se *Kartpunkter* ovan), väderstationer via avståndet. Raderna öppnar detaljfönstret.
+Vilka punkter som hör till vägen: väglagssträckor och händelser via vägnumret, mätpunkter via vägen de namngetts med (se *Kartpunkter* ovan), väderstationer via avståndet. Raderna öppnar detaljfönstret. Etiketterna är MDI-ikoner; håll muspekaren över (eller tryck länge) för texten.
 
 ### Trafik just nu – alla mätpunkter i en sorterbar tabell
 
