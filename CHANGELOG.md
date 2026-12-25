@@ -9,6 +9,15 @@ The newest version is at the top. Every release on GitHub is tagged `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [1.13.2] – 2026-12-25
+
+### Added
+- **A page per card with screenshots and explanations** in [`docs/cards`](docs/cards/README.md) (English and Swedish): Traffic map, Road watch, Traffic now, Traffic right now, Measurement site, Road status and the details window – what each shows, an example, all options and how to read it. The READMEs link to them.
+- `tools/screenshots/shoot.py` renders the screenshots again from demo data (headless Chromium), so they can follow future changes.
+
+### Fixed
+- The automatic dashboard's view icon was `mdi:car-traffic`, which does not exist in Material Design Icons; it is now `mdi:car-multiple`.
+
 ## [1.13.1] – 2026-12-25
 
 ### Changed

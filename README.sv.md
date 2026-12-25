@@ -85,6 +85,8 @@ Den diagnostiska sensorn **Hämtad datamängd** visar hur mycket som laddats ner
 
 ## 4. Lägg till kartan i en dashboard
 
+> **Alla kort med skärmbilder och förklaringar: [docs/cards](docs/cards/README.sv.md)** – [Trafikkarta](docs/cards/map-card.sv.md) · [Vägbevakning](docs/cards/road-watch-card.sv.md) · [Trafikläge nu](docs/cards/traffic-card.sv.md) · [Trafik just nu](docs/cards/sites-card.sv.md) · [Mätpunkt](docs/cards/site-card.sv.md) · [Vägöversikt](docs/cards/road-card.sv.md) · [Detaljfönstret](docs/cards/details-window.sv.md)
+
 Integrationen levererar ett eget kartkort som registreras automatiskt (ingen resurs behöver läggas till).
 
 ```yaml
@@ -113,6 +115,8 @@ Kartbiblioteket Leaflet följer med integrationen (levereras av Home Assistant).
 
 ### Trafikläge nu – aktuell trafik i en blick
 
+📖 [Kortets sida med skärmbilder](docs/cards/traffic-card.sv.md)
+
 `custom:trafikverket-traffic-card` sammanfattar trafiken inom radien just nu:
 
 - **Status** i färg: *Fritt flöde*, *Tät trafik* eller *Köbildning*, med hur många mätpunkter det gäller.
@@ -134,6 +138,8 @@ slow_speed: 50      # km/h – under detta räknas en mätpunkt som tät trafik
 Statusen är en uppskattning: Trafikverket anger inte hastighetsgränser, så en mätpunkt på en 50-gata kan se ut som tät trafik i normal fart. Justera `queue_speed` och `slow_speed` efter dina vägar. Graf och trend kräver historiken (recorder, på som standard).
 
 ### Vägbevakning – en väg: väglag, väder, trafik, olyckor och larm
+
+📖 [Kortets sida med skärmbilder](docs/cards/road-watch-card.sv.md)
 
 ```yaml
 type: custom:trafikverket-road-watch-card
@@ -157,6 +163,8 @@ Vilka punkter som hör till vägen: väglagssträckor och händelser via vägnum
 
 ### Trafik just nu – alla mätpunkter i en sorterbar tabell
 
+📖 [Kortets sida med skärmbilder](docs/cards/sites-card.sv.md)
+
 ```yaml
 type: custom:trafikverket-sites-card
 sort: distance      # distance (standard) | name | speed | flow
@@ -167,6 +175,8 @@ limit: 10           # rader innan "Visa alla" (0 = alla)
 Alla mätpunkter inom radien med väg och ort (t.ex. *E4 Upplands Väsby*), hastighet, flöde och avstånd. **Klicka på en kolumnrubrik** för att sortera på den, klicka igen för omvänd ordning – pilen visar aktuell sortering och valet sparas i webbläsaren. Klicka på en rad för detaljfönstret. På smala skärmar döljs flödeskolumnen.
 
 ### Mätpunkt – en mätpunkt i detalj
+
+📖 [Kortets sida med skärmbilder](docs/cards/site-card.sv.md)
 
 `custom:trafikverket-site-card` visar en mätpunkt, till exempel på din pendlingsväg: hastighet och flöde totalt, och hastighet och flöde **per riktning och körfält**, med kövarning under `queue_speed`.
 
@@ -184,6 +194,8 @@ Mätpunktens id syns i kartans popup-ruta (*Mätpunkt 1234*). Trafikverket har o
 Båda korten finns också i sektionen **Trafikläge** i den automatiska dashboarden (andra plats som standard). Har du sparat en egen ordning lägger du till den under *Plats 1–8*.
 
 ### Vägöversikt – kort sammanfattning
+
+📖 [Kortets sida med skärmbilder](docs/cards/road-card.sv.md)
 
 `custom:trafikverket-road-card` visar det viktigaste om väglaget på ett ställe:
 
@@ -384,6 +396,8 @@ python3 tests/test_mapdata.py
 Korten hämtar kartpunkterna via websocket-kommandot `trafikverket_map/map_data` (valfritt `entry_id`). Det returnerar `{entry_id, fetched_at, items}`, där varje punkt ser ut som ett tillstånd i Home Assistant (`entity_id`, `state` = avstånd i km, `attributes` med `latitude`, `longitude`, `tv_type` och punktens data). `entity_id` är det riktiga `geo_location`-id:t när entiteten finns, annars `trafikverket_map.<nyckel>`. `trafikverket_map/point_history` (`key`, valfritt `entry_id`) returnerar hastighetshistoriken för en mätpunkt, som integrationen håller i minnet i 24 timmar.
 
 API-schemana (XSD) som integrationen bygger på finns i `docs/schemas/`.
+
+Skärmbilder av korten: `python3 tools/screenshots/shoot.py` (kräver `playwright` och `pillow`) gör dem från demodata till `docs/images/cards`.
 
 ## Ändringslogg
 

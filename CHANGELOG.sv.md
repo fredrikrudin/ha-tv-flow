@@ -9,6 +9,15 @@ Nyaste versionen står överst. Varje release på GitHub har taggen `vX.Y.Z`.
 
 ## [Ej släppt]
 
+## [1.13.2] – 2026-12-25
+
+### Tillagt
+- **En sida per kort med skärmbilder och förklaringar** i [`docs/cards`](docs/cards/README.sv.md) (svenska och engelska): Trafikkarta, Vägbevakning, Trafikläge nu, Trafik just nu, Mätpunkt, Vägöversikt och detaljfönstret – vad varje kort visar, ett exempel, alla inställningar och hur man läser det. README-filerna länkar dit.
+- `tools/screenshots/shoot.py` gör om skärmbilderna från demodata (Chromium utan fönster), så att de kan följa framtida ändringar.
+
+### Rättat
+- Den automatiska dashboardens vyikon var `mdi:car-traffic`, som inte finns bland Material Design Icons; den är nu `mdi:car-multiple`.
+
 ## [1.13.1] – 2026-12-25
 
 ### Ändrat

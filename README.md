@@ -83,6 +83,8 @@ The diagnostic sensor **Downloaded data** shows how much has been downloaded sin
 
 ## 4. Add the map to a dashboard
 
+> **All cards with screenshots and explanations: [docs/cards](docs/cards/README.md)** – [Traffic map](docs/cards/map-card.md) · [Road watch](docs/cards/road-watch-card.md) · [Traffic now](docs/cards/traffic-card.md) · [Traffic right now](docs/cards/sites-card.md) · [Measurement site](docs/cards/site-card.md) · [Road status](docs/cards/road-card.md) · [Details window](docs/cards/details-window.md)
+
 The integration ships its own map card, registered automatically (no resource needs to be added).
 
 ```yaml
@@ -111,6 +113,8 @@ The map library Leaflet is included in the integration (served by Home Assistant
 
 ### Traffic now – current traffic at a glance
 
+📖 [Card page with screenshots](docs/cards/traffic-card.md)
+
 `custom:trafikverket-traffic-card` summarises the current traffic within the radius:
 
 - **Status** in colour: *Free flow*, *Dense traffic* or *Queues*, with how many sites are affected.
@@ -132,6 +136,8 @@ slow_speed: 50      # km/h – a site below this counts as dense traffic
 The status is a rough estimate: Trafikverket does not provide speed limits, so a site on a 50 km/h street can look like dense traffic at normal speed. Adjust `queue_speed` and `slow_speed` to your roads. The graph and trend need the recorder (on by default).
 
 ### Road watch – one road: condition, weather, traffic, accidents and alerts
+
+📖 [Card page with screenshots](docs/cards/road-watch-card.md)
 
 ```yaml
 type: custom:trafikverket-road-watch-card
@@ -155,6 +161,8 @@ Which points belong to the road: road condition sections and events by their roa
 
 ### Traffic right now – all sites in a sortable table
 
+📖 [Card page with screenshots](docs/cards/sites-card.md)
+
 ```yaml
 type: custom:trafikverket-sites-card
 sort: distance      # distance (default) | name | speed | flow
@@ -165,6 +173,8 @@ limit: 10           # rows before "Show all" (0 = all)
 Every measurement site within the radius with road and place (e.g. *E4 Upplands Väsby*), speed, flow and distance. **Click a column heading** to sort by it, click again to reverse – the arrow shows the current order, and the choice is remembered in the browser. Click a row for the details window. On narrow screens the flow column is hidden.
 
 ### Measurement site – one site in detail
+
+📖 [Card page with screenshots](docs/cards/site-card.md)
 
 `custom:trafikverket-site-card` shows one traffic flow site, for example on your commute: overall speed and flow, and speed and flow **per direction and lane**, with a queue warning below `queue_speed`.
 
@@ -182,6 +192,8 @@ The site id is shown in the map popup (*Site 1234*). Trafikverket often has one 
 Both cards are also in the **Traffic now** section of the automatic dashboard (second in the default order). If you have saved your own order, add it under *Position 1–8*.
 
 ### Road status – short summary
+
+📖 [Card page with screenshots](docs/cards/road-card.md)
 
 `custom:trafikverket-road-card` shows the most important facts about the road conditions in one place:
 
@@ -382,6 +394,8 @@ python3 tests/test_mapdata.py
 The cards get the map points over the websocket command `trafikverket_map/map_data` (optional `entry_id`). It returns `{entry_id, fetched_at, items}`, where each item looks like a Home Assistant state (`entity_id`, `state` = distance in km, `attributes` with `latitude`, `longitude`, `tv_type` and the point's data). `entity_id` is the real `geo_location` id when the entity exists, otherwise `trafikverket_map.<key>`. `trafikverket_map/point_history` (`key`, optional `entry_id`) returns the speed history of a flow point that the integration keeps in memory for 24 hours.
 
 The API schemas (XSD) the integration is built on are in `docs/schemas/`.
+
+Screenshots of the cards: `python3 tools/screenshots/shoot.py` (needs `playwright` and `pillow`) renders them from demo data into `docs/images/cards`.
 
 ## Changelog
 

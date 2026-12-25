@@ -1081,7 +1081,7 @@ class TvFlowDashboardStrategy {
       views: [{
         title,
         path: "trafik",
-        icon: "mdi:car-traffic",
+        icon: "mdi:car-multiple",
         type: "sections",
         max_columns: 4,
         // No dense_section_placement: it moves sections to fill gaps, which breaks

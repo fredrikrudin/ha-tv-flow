@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"></head>
+<body>
+<style>
+  :root { --card-background-color:#1c1c1c; --primary-text-color:#e1e1e1; --secondary-text-color:#9b9b9b; --secondary-background-color:#262626;
+          --primary-color:#03a9f4; --divider-color:rgba(255,255,255,.12); --warning-color:#ff9800; --ha-card-border-radius:12px; }
+  body { margin:0; padding:16px; background:#111; font-family: Roboto, "Segoe UI", Arial, sans-serif; font-size:14px; color:#e1e1e1; }
+  #host { width: var(--w, 480px); }
+</style>
+<script>
+customElements.define("ha-card", class extends HTMLElement { connectedCallback() {
+  Object.assign(this.style, { display: "block", background: "var(--card-background-color)", borderRadius: "12px",
+    border: "1px solid #2c2c2c", color: "var(--primary-text-color)", overflow: "hidden" }); } });
+customElements.define("ha-icon", class extends HTMLElement {
+  static get observedAttributes() { return ["icon"]; }
+  connectedCallback() { this.render(); } attributeChangedCallback() { this.render(); }
+  async render() { const n = (this.getAttribute("icon") || "").replace("mdi:", ""); this.style.display = "inline-flex";
+    const size = getComputedStyle(this).getPropertyValue("--mdc-icon-size").trim() || "24px";
+    const r = await fetch(`/mdi/${n}.svg`); if (!r.ok) return;
+    this.innerHTML = (await r.text()).replace("<svg", `<svg width="${size}" height="${size}" fill="currentColor"`); } });
+</script>
+<script src="/demo.js"></script>
+<div id="host"></div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+for (const f of ["point-dialog", "map-card", "road-card", "traffic-card", "site-card", "sites-card", "road-watch-card"])
+  await import(`/trafikverket_map/trafikverket-${f}.js`);
+const type = `trafikverket-${q.get("card")}`;
+await customElements.whenDefined(type);
+document.getElementById("host").style.setProperty("--w", (q.get("w") || 480) + "px");
+const c = document.createElement(type);
+c.setConfig(JSON.parse(q.get("cfg") || "{}"));
+document.getElementById("host").appendChild(c);
+c.hass = hass;
+window.cardReady = true;
+</script></body></html>

@@ -67,4 +67,4 @@ CARD_FILES = [
     "trafikverket-sites-card.js",
     "trafikverket-road-watch-card.js",
 ]
-CARD_VERSION = "1.13.1"
+CARD_VERSION = "1.13.2"
