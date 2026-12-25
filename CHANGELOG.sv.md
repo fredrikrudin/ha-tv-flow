@@ -9,6 +9,12 @@ Nyaste versionen står överst. Varje release på GitHub har taggen `vX.Y.Z`.
 
 ## [Ej släppt]
 
+## [1.13.0] – 2026-12-25
+
+### Tillagt
+- **Nytt kort "Vägbevakning"** (`custom:trafikverket-road-watch-card`) för en väg, t.ex. `road: E4`: samlad status, väglag längs vägen (sämsta sträckan, varningar, en stapel över alla sträckor), vägväder från stationer inom 2 km (vägbanans/luftens temperatur, friktion, nederbörd), trafik från mätpunkterna på vägen (medel- och lägsta hastighet, flöde, köer) och händelser på vägen, olyckor först. Utan `road` erbjuder kortet vägarna med data att välja bland. Vägskyltar: gröna för E-vägar, blå för övriga vägnummer.
+- **Larm** i kortet: välj villkor med `alerts` – `accident`, `obstacle`, `queue`, `slow`, `slippery`, `difficult`, `roadworks`, `event` – och gränser med `slow_speed`, `queue_speed` och `grip_below`. Ett utlöst larm visar en ruta med vad som utlöste det och en röd eller orange ram; `hide_when_clear: true` döljer kortet tills något händer.
+
 ## [1.12.2] – 2026-12-19
 
 ### Rättat

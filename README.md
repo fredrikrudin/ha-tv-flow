@@ -131,6 +131,28 @@ slow_speed: 50      # km/h – a site below this counts as dense traffic
 
 The status is a rough estimate: Trafikverket does not provide speed limits, so a site on a 50 km/h street can look like dense traffic at normal speed. Adjust `queue_speed` and `slow_speed` to your roads. The graph and trend need the recorder (on by default).
 
+### Road watch – one road: condition, weather, traffic, accidents and alerts
+
+```yaml
+type: custom:trafikverket-road-watch-card
+road: E4                          # E4, E18, 267, "Väg 83" … – omit to pick a road in the card
+title: E4 Stockholm – Uppsala     # optional
+alerts: [accident, obstacle, queue, slippery]   # default
+slow_speed: 50                    # km/h, alert "slow"
+queue_speed: 30                   # km/h, alert "queue"
+grip_below: 0.3                   # alert "slippery"
+hide_when_clear: false            # true: hidden until an alert is raised
+show: [condition, weather, traffic, events]     # optional, order kept
+events: 5                         # events before "Show all" (0 = all)
+road_works: true                  # list road works among the events
+```
+
+Everything about one road within the radius: an overall status (*Accident*, *Warning*, *Disturbance*, *No disruptions*), the **road condition** along the road (worst section, warnings, share of normal sections), **road weather** from stations within 2 km of the road (surface and air temperature, grip, precipitation), **traffic** from the measurement sites on the road (average and lowest speed, flow, queues) and the **events** on it, accidents first. Without `road`, the card shows the roads that have data right now to pick from (remembered in the browser).
+
+**Alerts** – when a chosen condition is met, a banner at the top lists what triggered it (e.g. *Queue at Rotebro (24 km/h)*, *Accident: … – northbound at Rotebro*) and the card's frame turns red (`accident`, `obstacle`, `queue`, `slippery`) or orange (the others). Conditions: `accident`, `obstacle`, `queue`, `slow`, `slippery` (very difficult road condition, ice/snow or low grip), `difficult` (any road condition other than normal), `roadworks`, `event` (any event). With `hide_when_clear: true` the card only appears when something happens.
+
+Which points belong to the road: road condition sections and events by their road number, measurement sites by the road they were named with (see *Map points* above), weather stations by distance. Rows open the details window.
+
 ### Traffic right now – all sites in a sortable table
 
 ```yaml

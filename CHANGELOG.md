@@ -9,6 +9,12 @@ The newest version is at the top. Every release on GitHub is tagged `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [1.13.0] – 2026-12-25
+
+### Added
+- **New card "Road watch"** (`custom:trafikverket-road-watch-card`) for one road, e.g. `road: E4`: overall status, road condition along the road (worst section, warnings, a bar of all sections), road weather from stations within 2 km (surface/air temperature, grip, precipitation), traffic from the sites on the road (average and lowest speed, flow, queues) and the events on it, accidents first. Without `road` the card offers the roads with data to pick from. Road shields: green for E roads, blue for other road numbers.
+- **Alerts** in the card: choose conditions with `alerts` – `accident`, `obstacle`, `queue`, `slow`, `slippery`, `difficult`, `roadworks`, `event` – and limits with `slow_speed`, `queue_speed` and `grip_below`. A raised alert shows a banner with what triggered it and a red or orange frame; `hide_when_clear: true` hides the card until something happens.
+
 ## [1.12.2] – 2026-12-19
 
 ### Fixed

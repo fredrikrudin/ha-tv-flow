@@ -133,6 +133,28 @@ slow_speed: 50      # km/h – under detta räknas en mätpunkt som tät trafik
 
 Statusen är en uppskattning: Trafikverket anger inte hastighetsgränser, så en mätpunkt på en 50-gata kan se ut som tät trafik i normal fart. Justera `queue_speed` och `slow_speed` efter dina vägar. Graf och trend kräver historiken (recorder, på som standard).
 
+### Vägbevakning – en väg: väglag, väder, trafik, olyckor och larm
+
+```yaml
+type: custom:trafikverket-road-watch-card
+road: E4                          # E4, E18, 267, "Väg 83" … – utelämna för att välja väg i kortet
+title: E4 Stockholm – Uppsala     # valfritt
+alerts: [accident, obstacle, queue, slippery]   # standard
+slow_speed: 50                    # km/h, larmet "slow"
+queue_speed: 30                   # km/h, larmet "queue"
+grip_below: 0.3                   # larmet "slippery"
+hide_when_clear: false            # true: dolt tills ett larm utlöses
+show: [condition, weather, traffic, events]     # valfritt, ordningen gäller
+events: 5                         # händelser innan "Visa alla" (0 = alla)
+road_works: true                  # visa vägarbeten bland händelserna
+```
+
+Allt om en väg inom radien: en samlad status (*Olycka*, *Varning*, *Störning*, *Inga störningar*), **väglag** längs vägen (sämsta sträckan, varningar, andel normala sträckor), **vägväder** från stationer inom 2 km från vägen (vägbanans och luftens temperatur, friktion, nederbörd), **trafik** från mätpunkterna på vägen (medel- och lägsta hastighet, flöde, köer) och **händelser** på vägen, olyckor först. Utan `road` visar kortet vägarna som har data just nu att välja bland (sparas i webbläsaren).
+
+**Larm** – när ett valt villkor uppfylls visar en ruta överst vad som utlöste det (t.ex. *Kö vid Rotebro (24 km/h)*, *Olycka: … – norrgående vid Rotebro*) och kortets ram blir röd (`accident`, `obstacle`, `queue`, `slippery`) eller orange (övriga). Villkor: `accident` (olycka), `obstacle` (hinder), `queue` (kö), `slow` (långsam trafik), `slippery` (mycket besvärligt väglag, is/snö eller låg friktion), `difficult` (allt väglag utom normalt), `roadworks` (vägarbete), `event` (alla händelser). Med `hide_when_clear: true` syns kortet bara när något händer.
+
+Vilka punkter som hör till vägen: väglagssträckor och händelser via vägnumret, mätpunkter via vägen de namngetts med (se *Kartpunkter* ovan), väderstationer via avståndet. Raderna öppnar detaljfönstret.
+
 ### Trafik just nu – alla mätpunkter i en sorterbar tabell
 
 ```yaml
