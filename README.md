@@ -54,6 +54,8 @@ If you later upgrade to 2026.11, the installation moves to Marketplace automatic
    `<config>/custom_components/trafikverket_map/manifest.json`.
 3. **Restart Home Assistant.**
 
+> **After installing or updating:** restart Home Assistant, then **reload the page** in the browser – or clear the cache – so it loads the new cards. Browser: <kbd>Ctrl</kbd>+<kbd>F5</kbd> (Windows/Linux) or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (Mac). Companion app: *Settings → Companion app → Debugging → Reset frontend cache*, or close and reopen the app. Until then you may see old cards, missing features or *Custom element doesn't exist*.
+
 ## 3. Setup guide
 
 **Settings → Devices & services → Add integration → "Trafikverket Trafikkarta"**
@@ -366,6 +368,7 @@ Text that comes straight from Trafikverket – road names, warnings, causes and 
 
 ## Troubleshooting
 
+- **Old cards, missing features or *Custom element doesn't exist* after an update** – restart Home Assistant, then reload the page with <kbd>Ctrl</kbd>+<kbd>F5</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> or clear the browser cache. In the companion app: *Settings → Companion app → Debugging → Reset frontend cache*. If the cards are still missing, look for `trafikverket_map` under *Settings → System → Logs*.
 - **"Invalid API key"** – check that the whole key is pasted. If the key stops working later, Home Assistant asks for a new one automatically.
 - **No sites** – there are no traffic flow detectors within the radius. Increase the radius or pick a place near a major road.
 - **No weather / empty values** – open `sensor.tv_flow_data_usage` → attributes. `errors` shows any errors per data set from Trafikverket and `raw_counts` how many records came back. An error in one data set does not stop the others.

@@ -10,6 +10,7 @@ The newest version is at the top. Every release on GitHub is tagged `vX.Y.Z`.
 ## [Unreleased]
 
 ### Documentation
+- Note in the installation and troubleshooting sections: after an update and restart, reload the page or clear the cache (browser and companion app) to get the new cards.
 - The Traffic map page shows a real screenshot with the background map instead of the demo image without it.
 
 ## [1.13.2] – 2026-12-25

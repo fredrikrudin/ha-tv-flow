@@ -56,6 +56,8 @@ Uppgraderar du senare till 2026.11 flyttas installationen automatiskt över till
    `<config>/custom_components/trafikverket_map/manifest.json`.
 3. **Starta om Home Assistant.**
 
+> **Efter installation eller uppdatering:** starta om Home Assistant och **ladda sedan om sidan** i webbläsaren – eller töm cachen – så att de nya korten laddas. Webbläsare: <kbd>Ctrl</kbd>+<kbd>F5</kbd> (Windows/Linux) eller <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (Mac). Companion-appen: *Inställningar → Companion-app → Felsökning → Återställ frontend-cache*, eller stäng och öppna appen igen. Fram till dess kan du se gamla kort, saknade funktioner eller *Custom element doesn't exist*.
+
 ## 3. Installationsguiden
 
 **Inställningar → Enheter och tjänster → Lägg till integration → "Trafikverket Trafikkarta"**
@@ -368,6 +370,7 @@ Text som kommer direkt från Trafikverket, till exempel vägnamn, varningar, ors
 
 ## Felsökning
 
+- **Gamla kort, saknade funktioner eller *Custom element doesn't exist* efter en uppdatering** – starta om Home Assistant och ladda sedan om sidan med <kbd>Ctrl</kbd>+<kbd>F5</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> eller töm webbläsarens cache. I Companion-appen: *Inställningar → Companion-app → Felsökning → Återställ frontend-cache*. Saknas korten fortfarande, leta efter `trafikverket_map` under *Inställningar → System → Loggar*.
 - **"Ogiltig API-nyckel"** – kontrollera att hela nyckeln är inklistrad. Om nyckeln senare slutar fungera ber Home Assistant automatiskt om en ny.
 - **Inga mätpunkter** – det finns inga trafikflödesdetektorer inom radien. Öka radien eller välj en plats nära en större väg.
 - **Inget väder / tomma värden** – öppna `sensor.tv_flow_data_usage` → attribut. `errors` visar eventuella fel per datatyp från Trafikverket och `raw_counts` hur många poster som kom tillbaka. Ett fel i en datatyp stoppar inte de andra.

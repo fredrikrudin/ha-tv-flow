@@ -10,6 +10,7 @@ Nyaste versionen står överst. Varje release på GitHub har taggen `vX.Y.Z`.
 ## [Ej släppt]
 
 ### Dokumentation
+- Notis i installations- och felsökningsavsnitten: efter uppdatering och omstart, ladda om sidan eller töm cachen (webbläsare och Companion-app) för att få de nya korten.
 - Sidan för Trafikkarta visar en riktig skärmbild med bakgrundskarta i stället för demobilden utan karta.
 
 ## [1.13.2] – 2026-12-25
