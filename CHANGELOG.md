@@ -9,6 +9,9 @@ The newest version is at the top. Every release on GitHub is tagged `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Documentation
+- The Traffic map page shows a real screenshot with the background map instead of the demo image without it.
+
 ## [1.13.2] – 2026-12-25
 
 ### Added

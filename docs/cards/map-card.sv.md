@@ -6,7 +6,9 @@
 
 Kartan runt hemmet med allt integrationen hämtar: mätpunkter för trafikflöde färgade efter hastighet och med storlek efter flöde, väglagssträckor som färgade linjer, väderstationer med vägbanans temperatur och – med *Experimentella funktioner* påslaget – olyckor, hinder och vägarbeten. Den blå cirkeln är din radie.
 
-![Trafikkarta](../images/cards/map-card.sv.png)
+![Trafikkarta](../images/cards/map-card.jpg)
+
+*En riktig karta i Home Assistant (mörk kartstil, vägarbeten påslagna).*
 
 ## Exempel
 
@@ -54,4 +56,4 @@ Klicka på en markering för en popup-ruta och **Detaljer** för [detaljfönstre
 
 Sidfoten visar vad som hämtats och när. Om Trafikverket avvisar en datamängd eller en hämtning misslyckas står det där vilken och varför.
 
-> Skärmbilderna är gjorda utan bakgrundskartan (OpenStreetMap). I Home Assistant ritas kartan under.
+> Den här skärmbilden är gjord med demodata och utan bakgrundskartan (OpenStreetMap); i Home Assistant ritas kartan under.

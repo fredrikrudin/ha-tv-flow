@@ -9,6 +9,9 @@ Nyaste versionen står överst. Varje release på GitHub har taggen `vX.Y.Z`.
 
 ## [Ej släppt]
 
+### Dokumentation
+- Sidan för Trafikkarta visar en riktig skärmbild med bakgrundskarta i stället för demobilden utan karta.
+
 ## [1.13.2] – 2026-12-25
 
 ### Tillagt

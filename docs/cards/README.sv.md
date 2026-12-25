@@ -2,7 +2,7 @@
 
 # Kort
 
-Alla kort följer Home Assistants språk (svenska eller engelska). Skärmbilderna är gjorda med demodata.
+Alla kort följer Home Assistants språk (svenska eller engelska). Skärmbilderna är gjorda med demodata, utom kartan.
 
 | Kort | Typ | Vad det visar |
 |---|---|---|
@@ -16,7 +16,7 @@ Alla kort följer Home Assistants språk (svenska eller engelska). Skärmbildern
 
 | | |
 |---|---|
-| <a href="map-card.sv.md"><img src="../images/cards/map-card.sv.png" width="320" alt="Trafikkarta"></a> | **[Trafikkarta](map-card.sv.md)**<br>Kartan med mätpunkter, väglag, väder och händelser |
+| <a href="map-card.sv.md"><img src="../images/cards/map-card.jpg" width="320" alt="Trafikkarta"></a> | **[Trafikkarta](map-card.sv.md)**<br>Kartan med mätpunkter, väglag, väder och händelser |
 | <a href="road-watch-card.sv.md"><img src="../images/cards/road-watch-card.sv.png" width="320" alt="Vägbevakning"></a> | **[Vägbevakning](road-watch-card.sv.md)**<br>En väg: väglag, väder, trafik, olyckor – med larm |
 | <a href="traffic-card.sv.md"><img src="../images/cards/traffic-card.sv.png" width="320" alt="Trafikläge nu"></a> | **[Trafikläge nu](traffic-card.sv.md)**<br>Status, hastigheter, flöde, graf och de långsammaste |
 | <a href="sites-card.sv.md"><img src="../images/cards/sites-card.sv.png" width="320" alt="Trafik just nu"></a> | **[Trafik just nu](sites-card.sv.md)**<br>Alla mätpunkter i en sorterbar tabell |

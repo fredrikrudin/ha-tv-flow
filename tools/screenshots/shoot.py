@@ -26,7 +26,7 @@ PORT = 8766
 MDI_URL = "https://raw.githubusercontent.com/Templarian/MaterialDesign-SVG/master/svg/{}.svg"
 
 SHOTS = [  # name, card, config, width, action
-  ("map-card", "map-card", {"height": 420}, 640, "map"),
+  # map-card.jpg is a real screenshot (with the background map) – not rendered here.
   ("map-card-legend", "map-card", {"height": 420}, 640, "map-legend"),
   ("road-card", "road-card", {}, 420, None),
   ("traffic-card", "traffic-card", {"hours": 3}, 460, None),

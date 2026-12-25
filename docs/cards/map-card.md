@@ -6,7 +6,9 @@
 
 The map around your home with everything the integration fetches: traffic flow sites coloured by speed and sized by flow, road condition sections as coloured lines, road weather stations with the surface temperature, and – with *Experimental features* on – accidents, obstacles and road works. The blue circle is your radius.
 
-![Traffic map card](../images/cards/map-card.en.png)
+![Traffic map card](../images/cards/map-card.jpg)
+
+*A real map in Home Assistant (Swedish UI, dark map style, road works switched on).*
 
 ## Example
 
@@ -54,4 +56,4 @@ Open **Legend** in the bottom left corner. Click a row to hide or show that kind
 
 The footer shows what was fetched and when. If Trafikverket rejects a data set or a fetch fails, a warning there says which and why.
 
-> The screenshots were made without the background map (OpenStreetMap). In Home Assistant the map is drawn underneath.
+> This screenshot is made with demo data and without the background map (OpenStreetMap); in Home Assistant the map is drawn underneath.
